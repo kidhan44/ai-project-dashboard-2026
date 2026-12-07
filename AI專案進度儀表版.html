@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="年度 AI 專案進度儀表板" />
+  <title>教育訓練部2026年度AI專案進度Dashboard</title>
+  <style>
+    :root {
+      --navy: #102a43;
+      --navy-2: #163d59;
+      --blue: #246bfe;
+      --cyan: #2ec4b6;
+      --amber: #ffb703;
+      --coral: #ff6b6b;
+      --ink: #19324a;
+      --muted: #6f8192;
+      --line: #dfe8ef;
+      --paper: #f4f8fb;
+      --white: #ffffff;
+      --shadow: 0 20px 45px rgba(16, 42, 67, 0.10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 5%, rgba(46, 196, 182, 0.12), transparent 23rem),
+        linear-gradient(180deg, #edf5fa 0, var(--paper) 28rem, #f8fafc 100%);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: var(--white);
+      padding: 34px 0 96px;
+      background: linear-gradient(120deg, #0b2034 0%, #123d59 56%, #155e68 100%);
+    }
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+    }
+    .hero::before { width: 420px; height: 420px; right: -130px; top: -240px; }
+    .hero::after { width: 250px; height: 250px; right: 80px; top: -110px; }
+
+    .topbar, .hero-grid, .section-head, .card-top, .status-row, .timeline-head,
+    .modal-head, .field-line, .legend { display: flex; align-items: center; }
+    .topbar { justify-content: space-between; gap: 24px; position: relative; z-index: 2; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .04em; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--cyan), #70e1d3);
+      color: #083344; box-shadow: 0 10px 30px rgba(46,196,182,.3);
+    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .year-pill {
+      padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      color: #dcfdf7; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08);
+    }
+    .hero-grid { justify-content: space-between; gap: 70px; margin-top: 58px; position: relative; z-index: 2; }
+    .hero-copy { max-width: 675px; }
+    .eyebrow { margin: 0 0 14px; color: #77e4d7; font-size: 13px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 58px); line-height: 1.15; letter-spacing: -.035em; }
+    .hero-copy > p:last-of-type { max-width: 620px; margin: 20px 0 0; color: #c3d7e5; font-size: 17px; line-height: 1.8; }
+    .edit-btn {
+      margin-top: 28px; padding: 13px 19px; border: 0; border-radius: 13px;
+      color: #0c3242; background: #fff; font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0,0,0,.16); transition: transform .18s ease, box-shadow .18s ease;
+      display: inline-block; text-decoration: none;
+    }
+    .edit-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0,0,0,.22); }
+
+    .hero-score { min-width: 260px; text-align: center; }
+    .ring {
+      width: 196px; height: 196px; margin: 0 auto 16px; border-radius: 50%;
+      display: grid; place-items: center; position: relative;
+      background: conic-gradient(var(--cyan) calc(var(--progress) * 1%), rgba(255,255,255,.15) 0);
+    }
+    .ring::before { content: ""; width: 158px; height: 158px; border-radius: 50%; background: #12364d; position: absolute; }
+    .ring-copy { position: relative; z-index: 1; }
+    .ring-value { display: block; font-size: 45px; line-height: 1; font-weight: 900; letter-spacing: -.05em; }
+    .ring-label { display: block; margin-top: 9px; color: #bfd4df; font-size: 13px; }
+    .hero-score > p { margin: 0; color: #d1e1e9; font-size: 13px; }
+
+    main { position: relative; margin-top: -48px; padding-bottom: 70px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .metric {
+      min-height: 138px; padding: 22px; border-radius: 18px; background: rgba(255,255,255,.96);
+      border: 1px solid rgba(223,232,239,.9); box-shadow: var(--shadow);
+    }
+    .metric-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .metric-value { margin: 9px 0 4px; color: var(--navy); font-size: 31px; font-weight: 900; letter-spacing: -.04em; }
+    .metric-note { color: var(--muted); font-size: 12px; }
+    .mini-track { height: 5px; margin-top: 15px; border-radius: 99px; background: #edf1f5; overflow: hidden; }
+    .mini-track span { display: block; height: 100%; border-radius: inherit; background: var(--cyan); }
+
+    section { margin-top: 54px; }
+    .section-head { justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    h2 { margin: 0; color: var(--navy); font-size: 25px; letter-spacing: -.02em; }
+    .section-note { color: var(--muted); font-size: 13px; }
+
+    .axis-overview {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .axis-quick-card {
+      --axis-accent: var(--blue); --axis-soft: #eef4ff;
+      display: flex; align-items: center; gap: 13px; min-width: 0; padding: 15px 16px;
+      border: 1px solid var(--line); border-radius: 16px; color: var(--navy); background: var(--white);
+      box-shadow: 0 10px 26px rgba(16,42,67,.06); text-decoration: none;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .axis-quick-card:hover {
+      transform: translateY(-3px); border-color: var(--axis-accent); box-shadow: 0 16px 32px rgba(16,42,67,.1);
+    }
+    .axis-quick-card:focus-visible { outline: 3px solid var(--axis-soft); outline-offset: 3px; }
+    .axis-quick-icon {
+      flex: 0 0 46px; width: 46px; height: 46px; display: grid; place-items: center;
+      border-radius: 14px; color: var(--axis-accent); background: var(--axis-soft);
+    }
+    .axis-quick-icon svg { width: 24px; height: 24px; }
+    .axis-quick-copy { min-width: 0; }
+    .axis-quick-kicker { display: block; margin-bottom: 3px; color: var(--axis-accent); font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+    .axis-quick-title { display: block; overflow: hidden; color: var(--navy); font-size: 14px; font-weight: 900; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .axis-quick-note { display: block; overflow: hidden; margin-top: 3px; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
+    .project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .project-card {
+      position: relative; overflow: hidden; min-height: 390px; padding: 25px;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--white);
+      box-shadow: 0 16px 35px rgba(16,42,67,.07); transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .project-card:hover { transform: translateY(-4px); box-shadow: 0 22px 45px rgba(16,42,67,.12); }
+    .project-card::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--accent);
+    }
+    .card-top { justify-content: space-between; gap: 16px; }
+    .icon-box { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: var(--soft); color: var(--accent); }
+    .icon-box svg { width: 24px; height: 24px; }
+    .status {
+      padding: 7px 10px; border-radius: 999px; background: var(--soft); color: var(--accent);
+      font-size: 12px; font-weight: 800;
+    }
+    .project-card h3 { margin: 23px 0 10px; color: var(--navy); font-size: 20px; }
+    .project-card .desc { min-height: 72px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .highlight {
+      min-height: 59px; margin: 17px 0 20px; padding: 13px 14px; border-radius: 12px;
+      color: var(--navy); background: #f6f9fb; font-size: 13px; line-height: 1.55;
+    }
+    .highlight strong { color: var(--accent); }
+    .status-row { justify-content: space-between; margin: 0 0 9px; font-size: 13px; }
+    .status-row strong { color: var(--navy); }
+    .progress { height: 9px; border-radius: 999px; overflow: hidden; background: #e8eef2; }
+    .progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .5s ease; }
+    .card-foot { margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 12px; }
+    .card-action-btn { width: 100%; margin-top: 15px; padding: 10px 13px; border: 1px solid var(--accent); border-radius: 11px; color: var(--accent); background: var(--soft); font-size: 13px; font-weight: 900; }
+    .card-action-btn:hover { color: #fff; background: var(--accent); }
+    .card-action-btn:disabled { cursor: not-allowed; color: #8da0af; border-color: #d5dfe6; background: #eef2f5; }
+
+    .course-roadmap { overflow: hidden; padding: 28px; }
+    .course-timeline { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; }
+    .course-timeline::before { content: ""; position: absolute; top: 24px; left: 5%; right: 5%; height: 3px; border-radius: 99px; background: linear-gradient(90deg, #246bfe, #2ec4b6); opacity: .28; }
+    .course-milestone { position: relative; z-index: 1; min-width: 0; padding-top: 50px; }
+    .milestone-marker { position: absolute; top: 0; left: 0; width: 48px; height: 48px; display: grid; place-items: center; border: 6px solid #fff; border-radius: 50%; color: #fff; background: var(--blue); box-shadow: 0 0 0 2px #cfe0ff; font-size: 12px; font-weight: 900; }
+    .milestone-card { height: 100%; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #f9fbfd; }
+    .milestone-time { display: inline-flex; padding: 5px 8px; border-radius: 8px; color: #155e75; background: #e4f5f7; font-size: 12px; font-weight: 900; }
+    .milestone-card h3 { margin: 11px 0 12px; color: var(--navy); font-size: 15px; line-height: 1.45; }
+    .milestone-card dl { margin: 0; }
+    .milestone-card dt { margin-top: 10px; color: var(--blue); font-size: 12px; font-weight: 900; }
+    .milestone-card dd { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .stage-list { display: grid; gap: 7px; margin: 17px 0 20px; }
+    .stage-step { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 10px; color: var(--muted); background: #f6f9fb; font-size: 13px; font-weight: 700; }
+    .stage-dot { width: 21px; height: 21px; display: grid; place-items: center; border: 1px solid #cbd8e1; border-radius: 50%; color: #8da0af; background: #fff; font-size: 11px; }
+    .stage-step.done { color: #155e75; background: #eaf5ff; }
+    .stage-step.done .stage-dot { color: #fff; border-color: var(--blue); background: var(--blue); }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .detail-panel { min-height: 330px; }
+    .detail-panel-wide { grid-column: 1 / -1; min-height: 250px; }
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .detail-head h3 { margin: 0 0 5px; color: var(--navy); font-size: 19px; }
+    .detail-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .add-btn { flex: 0 0 auto; padding: 10px 13px; border: 0; border-radius: 11px; color: #fff; background: var(--navy); font-size: 13px; font-weight: 800; }
+    .add-btn:hover { background: var(--navy-2); }
+    .add-btn:disabled { cursor: not-allowed; color: #8da0af; background: #e8eef2; }
+    .record-list { display: grid; gap: 10px; margin-top: 16px; }
+    #passportFeedbackList {
+      height: 360px; align-content: start; padding-right: 7px; overflow-y: auto;
+      overscroll-behavior: contain; scrollbar-gutter: stable;
+    }
+    #passportFeedbackList .record-desc {
+      max-height: 96px; padding-right: 5px; overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+    #toolList { display: block; overflow-x: auto; padding-bottom: 4px; }
+    .tool-groups-layout { min-width: 680px; display: grid; grid-template-columns: repeat(2, minmax(320px, 1fr)); gap: 14px; }
+    .tool-group { min-width: 0; padding: 14px; border: 1px solid #e1eaf0; border-radius: 14px; background: #f8fafc; }
+    .tool-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tool-group-title { margin: 0; color: var(--navy); font-size: 14px; font-weight: 900; }
+    .tool-group-note { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .tool-group-list { min-height: 110px; max-height: 460px; display: grid; align-content: start; gap: 10px; margin-top: 10px; padding: 4px 6px 4px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-radius: 11px; transition: background .18s ease, box-shadow .18s ease; }
+    .tool-group-list.drag-target { background: #eaf5ff; box-shadow: inset 0 0 0 2px #78aee8; }
+    .tool-group-empty { padding: 16px; color: #8b9ba8; text-align: center; font-size: 12px; }
+    .tool-stats { margin-top: 18px; padding: 17px 18px; border: 1px solid #dfe9ef; border-radius: 14px; background: linear-gradient(135deg, #fbfdff, #f5f9fc); }
+    .tool-stats-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+    .tool-stats-title { margin: 0; color: var(--navy); font-size: 15px; font-weight: 900; }
+    .tool-stats-total { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .tool-chart { display: grid; gap: 13px; }
+    .tool-chart-row { display: grid; grid-template-columns: 76px minmax(120px, 1fr) 94px; align-items: center; gap: 12px; }
+    .tool-chart-label { color: var(--navy); font-size: 13px; font-weight: 800; }
+    .tool-chart-track { height: 14px; overflow: hidden; border-radius: 999px; background: #e7eef3; }
+    .tool-chart-bar { display: block; width: 0; height: 100%; border-radius: inherit; transition: width .45s ease; }
+    .tool-chart-bar.personal { background: linear-gradient(90deg, #f0a13a, #f6bf67); }
+    .tool-chart-bar.team { background: linear-gradient(90deg, #15957e, #42c2aa); }
+    .tool-chart-value { color: var(--muted); text-align: right; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .tool-developer-stats { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #cedbe3; }
+    .tool-developer-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+    .tool-developer-title { margin: 0; color: var(--navy); font-size: 14px; font-weight: 900; }
+    .tool-developer-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .tool-developer-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .tool-developer-legend i { width: 9px; height: 9px; border-radius: 3px; }
+    .tool-developer-legend .personal { background: #f0a13a; }
+    .tool-developer-legend .team { background: #15957e; }
+    .tool-developer-chart { display: grid; gap: 10px; }
+    .tool-developer-row { display: grid; grid-template-columns: 100px minmax(140px, 1fr) 168px; align-items: center; gap: 12px; }
+    .tool-developer-name { overflow: hidden; color: var(--navy); font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .tool-developer-track { height: 13px; display: flex; overflow: hidden; border-radius: 999px; background: #e7eef3; }
+    .tool-developer-segment { display: block; height: 100%; transition: width .45s ease; }
+    .tool-developer-segment.personal { background: linear-gradient(90deg, #f0a13a, #f6bf67); }
+    .tool-developer-segment.team { background: linear-gradient(90deg, #15957e, #42c2aa); }
+    .tool-developer-value { color: var(--muted); text-align: right; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tool-developer-empty { padding: 12px; color: #8b9ba8; text-align: center; font-size: 12px; }
+    .record-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid #e5edf2; border-radius: 13px; background: #fbfcfd; }
+    .record-collapsible { display: block; padding: 0; overflow: hidden; }
+    .record-collapsible summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; cursor: pointer; list-style: none; }
+    .record-collapsible summary::-webkit-details-marker { display: none; }
+    .record-collapsible summary::after { content: '＋'; flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--blue); background: #eaf4fb; font-size: 16px; font-weight: 900; }
+    .record-collapsible[open] summary::after { content: '−'; }
+    .record-collapsible[open] summary { background: #f5f9fc; }
+    .record-collapsible-body { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 14px; border-top: 1px solid #e5edf2; }
+    .tool-summary-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+    .tool-drag-handle { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: #5d7180; background: #e9eef2; cursor: grab; font-size: 15px; font-weight: 900; letter-spacing: -3px; user-select: none; }
+    .tool-drag-handle:active { cursor: grabbing; }
+    .tool-order-btn { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; color: #175c89; background: #eaf4fb; font-size: 14px; font-weight: 900; }
+    .tool-order-btn:hover:not(:disabled) { color: #fff; background: #2778ad; }
+    .tool-order-btn:disabled { cursor: not-allowed; color: #a8b5be; background: #eef2f4; }
+    .record-collapsible.dragging { opacity: .42; }
+    .record-collapsible.drag-over-before { box-shadow: 0 -4px 0 var(--blue); }
+    .record-collapsible.drag-over-after { box-shadow: 0 4px 0 var(--blue); }
+    .record-main { min-width: 0; }
+    .record-title { margin: 0; color: var(--navy); font-size: 14px; font-weight: 900; overflow-wrap: anywhere; }
+    .record-meta { display: block; margin-top: 4px; color: var(--blue); font-size: 12px; font-weight: 700; }
+    .publish-badge { display: inline-flex; margin-top: 7px; padding: 4px 7px; border-radius: 7px; font-size: 11px; font-weight: 900; }
+    .publish-badge.published { color: #08705b; background: #dff7ef; }
+    .publish-badge.pending { color: #9a6411; background: #fff1ce; }
+    .record-desc { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+    .record-actions { flex: 0 0 auto; display: flex; gap: 6px; }
+    .edit-record-btn, .delete-btn { width: 31px; height: 31px; border: 0; border-radius: 9px; font-size: 15px; }
+    .edit-record-btn { color: #175c89; background: #eaf4fb; }
+    .edit-record-btn:hover { color: #fff; background: #2778ad; }
+    .delete-btn { color: #a94b4b; background: #fff0f0; font-size: 16px; }
+    .delete-btn:hover { color: #fff; background: #d85656; }
+    .record-empty { display: grid; min-height: 180px; place-items: center; padding: 28px; color: #8b9ba8; text-align: center; font-size: 13px; line-height: 1.7; }
+    .optional-note { color: var(--muted); font-weight: 500; }
+    .goal-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--blue); font-size: 13px; font-weight: 800; text-decoration: none; }
+    .goal-link:hover { text-decoration: underline; }
+    .goal-link.missing { color: var(--blue); cursor: pointer; }
+    .tool-files { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #d7e2ea; }
+    .tool-files-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #355166; }
+    .tool-files-head span { font-size: 12px; color: #7d90a0; font-weight: 700; }
+    .tool-file-list { display: grid; gap: 8px; margin-top: 10px; max-height: 240px; overflow-y: auto; }
+    .tool-file-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #e3ebf1; border-radius: 11px; background: #fbfcfd; }
+    .tool-file-info { flex: 1; min-width: 0; }
+    .tool-file-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 800; color: #25445b; }
+    .tool-file-meta { display: block; margin-top: 2px; font-size: 11px; color: #7d90a0; }
+    .tool-file-item button { flex: none; width: 30px; height: 30px; border: 0; border-radius: 8px; font-size: 14px; cursor: pointer; }
+    .tool-file-item .file-dl { color: #175c89; background: #eaf4fb; }
+    .tool-file-item .file-dl:hover { color: #fff; background: #2778ad; }
+    .tool-file-item .file-del { color: #a94b4b; background: #fff0f0; }
+    .tool-file-item .file-del:hover { color: #fff; background: #d85656; }
+    .tool-files-empty, .tool-files-note { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: #8b9ba8; }
+
+    .performance-panel { overflow: hidden; padding: 0; }
+    .performance-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px 26px; color: #fff; background: linear-gradient(115deg, #102a43, #185a72); }
+    .performance-head h3 { margin: 0 0 5px; font-size: 20px; }
+    .performance-head p { margin: 0; color: #c9dce7; font-size: 13px; line-height: 1.5; }
+    .performance-actions { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 10px; }
+    .export-member { display: grid; gap: 5px; color: #c9dce7; font-size: 11px; font-weight: 800; }
+    .export-member select { min-width: 145px; padding: 10px 34px 10px 12px; border: 1px solid rgba(255,255,255,.24); border-radius: 10px; color: var(--navy); background: #fff; font-weight: 800; }
+    .download-btn { min-height: 39px; padding: 0 15px; border: 1px solid rgba(255,255,255,.3); border-radius: 10px; color: #fff; background: rgba(255,255,255,.12); font-weight: 900; white-space: nowrap; }
+    .download-btn:hover { background: rgba(255,255,255,.22); }
+    .team-performance { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 26px; background: #f2f8fa; border-bottom: 1px solid var(--line); }
+    .team-achievement { padding: 14px 16px; border: 1px solid #dce9ee; border-radius: 13px; background: #fff; }
+    .team-achievement strong { display: block; color: var(--navy); font-size: 14px; }
+    .team-achievement span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .performance-note { padding: 13px 26px; color: #6b7e8e; background: #fffaf0; border-bottom: 1px solid #f0e2bd; font-size: 13px; line-height: 1.55; }
+    .year-filter { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .year-filter select { padding: 7px 10px; border: 1px solid #cad7e0; border-radius: 9px; color: var(--navy); background: #fff; font-weight: 800; }
+    .contribution-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; padding: 22px 26px 26px; }
+    .person-card { min-height: 145px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .person-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .person-name { margin: 0; color: var(--navy); font-size: 15px; font-weight: 900; }
+    .person-count { flex: 0 0 auto; min-width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 900; }
+    .role-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .role-tag { padding: 4px 7px; border-radius: 7px; color: #476276; background: #eef3f6; font-size: 11px; font-weight: 700; }
+    .contribution-items { display: grid; gap: 5px; margin-top: 11px; }
+    .contribution-item { position: relative; padding: 7px 53px 0 0; border-top: 1px dashed var(--line); color: var(--ink); font-size: 12px; line-height: 1.45; }
+    .contribution-item span { color: var(--muted); }
+    .contribution-item .goal-link { margin-top: 4px; font-size: 12px; }
+    .contribution-controls { position: absolute; top: 5px; right: 0; display: flex; gap: 4px; }
+    .contribution-edit, .contribution-remove { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; line-height: 1; }
+    .contribution-edit { color: #175c89; background: #eaf4fb; font-size: 12px; }
+    .contribution-edit:hover { color: #fff; background: #2778ad; }
+    .contribution-remove { color: #a94b4b; background: #fff0f0; font-size: 14px; }
+    .contribution-remove:hover { color: #fff; background: #d85656; }
+    .contribution-empty { margin-top: 13px; color: #99a8b4; font-size: 12px; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1.35fr .65fr; gap: 20px; }
+    .team-panel { overflow: hidden; padding: 0; }
+    .team-banner { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:24px 26px; color:#fff; background:linear-gradient(115deg,#0d6b4c,#09858a); }
+    .team-banner h3 { margin:0 0 5px; font-size:20px; }
+    .team-banner p { margin:0; color:rgba(255,255,255,.74); font-size:13px; }
+    .pm-chip { flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:11px 15px; border:1px solid rgba(255,255,255,.22); border-radius:999px; background:rgba(255,255,255,.12); font-size:13px; font-weight:800; }
+    .pm-avatar { width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:#0b6b56; background:#fff; font-size:11px; }
+    .table-scroll { overflow-x:auto; }
+    .team-table { width:100%; min-width:790px; border-collapse:collapse; table-layout:fixed; }
+    .team-table th, .team-table td { padding:19px 18px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); vertical-align:middle; }
+    .team-table tr:last-child th, .team-table tr:last-child td { border-bottom:0; }
+    .team-table th:last-child, .team-table td:last-child { border-right:0; }
+    .team-table thead th { color:var(--navy); background:#eef6f7; font-size:14px; text-align:left; }
+    .team-table thead th:first-child { width:130px; background:#f8fafc; }
+    .team-table tbody th { color:#0f684d; background:#effaf5; font-size:14px; text-align:left; }
+    .member-list { display:flex; flex-wrap:wrap; gap:8px; }
+    .member { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border-radius:10px; color:var(--ink); background:#f5f8fa; font-size:13px; font-weight:700; }
+    .member::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--member-color,var(--blue)); }
+    .empty { color:#a5b3be; font-size:13px; }
+    .team-foot { display:flex; justify-content:space-between; gap:18px; padding:14px 26px; color:var(--muted); background:#fbfcfd; border-top:1px solid var(--line); font-size:12px; }
+    .panel { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 14px 32px rgba(16,42,67,.06); }
+    .timeline { position: relative; margin-top: 8px; padding-left: 23px; }
+    .timeline::before { content: ""; position: absolute; top: 9px; bottom: 9px; left: 5px; width: 2px; background: var(--line); }
+    .timeline-item { position: relative; padding: 0 0 22px 8px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before {
+      content: ""; position: absolute; left: -23px; top: 5px; width: 10px; height: 10px;
+      border: 3px solid #fff; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px var(--dot);
+    }
+    .timeline-head { justify-content: space-between; gap: 16px; }
+    .timeline-title { color: var(--navy); font-size: 14px; font-weight: 800; }
+    .timeline-date { color: var(--muted); font-size: 12px; }
+    .timeline-item p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .focus-list { display: grid; gap: 11px; }
+    .focus {
+      display: flex; gap: 12px; align-items: flex-start; padding: 13px; border-radius: 13px; background: #f7fafc;
+    }
+    .focus-num { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 800; }
+    .focus strong { display: block; margin-bottom: 3px; color: var(--navy); font-size: 13px; }
+    .focus span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    footer { padding: 2px 0 34px; color: var(--muted); text-align: center; font-size: 12px; }
+
+    dialog {
+      width: min(540px, calc(100% - 28px)); padding: 0; border: 0; border-radius: 22px;
+      color: var(--ink); box-shadow: 0 30px 80px rgba(7,27,43,.3);
+    }
+    dialog::backdrop { background: rgba(7,27,43,.64); backdrop-filter: blur(4px); }
+    .modal-head { justify-content: space-between; padding: 22px 24px; border-bottom: 1px solid var(--line); }
+    .modal-head h3 { margin: 0; color: var(--navy); }
+    .close-btn { width: 34px; height: 34px; border: 0; border-radius: 10px; color: var(--muted); background: #eef3f6; font-size: 20px; }
+    .modal-body { display: grid; gap: 21px; padding: 22px 24px; }
+    .field label { display: block; margin-bottom: 8px; color: var(--navy); font-size: 13px; font-weight: 800; }
+    .field-line { gap: 14px; }
+    .field-line input[type="range"] { flex: 1; accent-color: var(--blue); }
+    .field-output { min-width: 48px; color: var(--blue); font-weight: 900; text-align: right; }
+    .field select, .field input[type="number"], .field input[type="text"], .field input[type="url"], .field input[type="date"], .field input[type="month"], .field input[type="datetime-local"], .field textarea { width: 100%; padding: 11px 12px; border: 1px solid #cad7e0; border-radius: 10px; color: var(--ink); background: white; }
+    .field textarea { min-height: 105px; resize: vertical; line-height: 1.55; }
+    .field small { display: block; margin-top: 6px; color: var(--muted); }
+    .stage-options { display: grid; gap: 10px; }
+    .stage-check { display: flex; align-items: center; gap: 11px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 11px; color: var(--navy); background: #f8fafc; font-size: 14px; font-weight: 800; }
+    .stage-check input { width: 18px; height: 18px; accent-color: var(--blue); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 17px 24px 22px; }
+    .btn { padding: 11px 17px; border-radius: 11px; font-weight: 800; }
+    .btn-secondary { border: 1px solid var(--line); color: var(--ink); background: white; }
+    .btn-primary { border: 1px solid var(--navy); color: white; background: var(--navy); }
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; z-index: 10; padding: 13px 17px; border-radius: 12px;
+      color: white; background: var(--navy); box-shadow: var(--shadow); font-size: 13px; font-weight: 700;
+      opacity: 0; transform: translateY(15px); pointer-events: none; transition: .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero-grid { align-items: flex-start; gap: 34px; }
+      .hero-score { min-width: 210px; }
+      .ring { width: 164px; height: 164px; }
+      .ring::before { width: 132px; height: 132px; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .axis-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .project-grid { grid-template-columns: 1fr; }
+      .project-card { min-height: 0; }
+      .project-card .desc { min-height: 0; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .contribution-grid { grid-template-columns: repeat(2, 1fr); }
+      .course-timeline { grid-template-columns: 1fr; gap: 0; padding-left: 16px; }
+      .course-timeline::before { top: 20px; bottom: 20px; left: 38px; right: auto; width: 3px; height: auto; }
+      .course-milestone { padding: 0 0 16px 58px; }
+      .milestone-marker { top: 0; left: 0; }
+    }
+
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 26px, 1180px); }
+      .hero { padding-top: 22px; padding-bottom: 78px; }
+      .brand span:last-child { display: none; }
+      .hero-grid { display: block; margin-top: 40px; }
+      .hero-score { margin-top: 38px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .metric { min-height: 122px; padding: 17px; }
+      .metric-value { font-size: 25px; }
+      .section-head { align-items: flex-end; }
+      .section-note { text-align: right; }
+      section { margin-top: 42px; }
+      .axis-overview {
+        display: flex; gap: 10px; margin-right: -13px; padding-right: 13px; overflow-x: auto;
+        scroll-snap-type: x mandatory; scrollbar-width: thin;
+      }
+      .axis-quick-card { flex: 0 0 210px; scroll-snap-align: start; }
+      .panel, .project-card { padding: 20px; }
+      #passportFeedbackList { height: 330px; }
+      .tool-chart-row { grid-template-columns: 70px minmax(90px, 1fr) 82px; gap: 8px; }
+      .tool-developer-head { align-items: flex-start; }
+      .tool-developer-row { grid-template-columns: 78px minmax(90px, 1fr); gap: 8px; }
+      .tool-developer-value { grid-column: 2; text-align: left; }
+      .team-panel { padding: 0; }
+      .team-banner { display:block; padding:20px; }
+      .pm-chip { width:fit-content; margin-top:16px; }
+      .team-foot { display:block; padding:13px 20px; }
+      .team-foot span:last-child { display:block; margin-top:5px; }
+      .detail-head { display: block; }
+      .add-btn { width: 100%; margin-top: 14px; }
+      .performance-head { display: block; padding: 20px; }
+      .performance-actions { width: 100%; display: grid; grid-template-columns: 1fr; margin-top: 15px; }
+      .performance-head .add-btn { margin-top: 0; background: #fff; color: var(--navy); }
+      .export-member select, .download-btn { width: 100%; }
+      .team-performance { grid-template-columns: 1fr; padding: 16px 20px; }
+      .performance-note { padding: 13px 20px; }
+      .contribution-grid { grid-template-columns: 1fr; padding: 18px 20px 20px; }
+      .course-roadmap { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l5-5 3 3 7-8"/><path d="M14 7h5v5"/></svg>
+          </div>
+          <span>AI 專案小組</span>
+        </div>
+        <div class="year-pill"><span id="yearText">年度</span>推動計畫</div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">ANNUAL AI INITIATIVE</p>
+          <h1>教育訓練部2026年度<br />AI專案進度Dashboard</h1>
+          <p>整合工具開發、課程規劃與短影音製作，集中掌握年度目標、交付進度與下一步行動。</p>
+          <a class="edit-btn" href="#goals">查看四大目標</a>
+        </div>
+        <div class="hero-score">
+          <div class="ring" id="overallRing" style="--progress: 18">
+            <div class="ring-copy">
+              <span class="ring-value" id="overallValue">18%</span>
+              <span class="ring-label">年度整體進度</span>
+            </div>
+          </div>
+          <p>依 6 項核心交付成果加權計算</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="summary-grid" aria-label="專案摘要">
+      <article class="metric">
+        <div class="metric-label">核心目標</div>
+        <div class="metric-value">4 項</div>
+        <div class="metric-note">定位・工具・課程・短影音</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">完成成果</div>
+        <div class="metric-value"><span id="doneCount">0</span> / 6</div>
+        <div class="metric-note">依核心交付成果計算</div>
+        <div class="mini-track"><span id="deliverableBar" style="width:18%"></span></div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">團隊 AI 工具</div>
+        <div class="metric-value" id="passportMetric">3 / 5</div>
+        <div class="metric-note">證照考照通行證開發階段</div>
+        <div class="mini-track"><span id="passportMetricBar" style="width:60%"></span></div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">工作上 AI 工具</div>
+        <div class="metric-value"><span id="personalCount">0</span> 個</div>
+        <div class="metric-note">個人使用・團隊使用</div>
+      </article>
+    </div>
+
+    <section id="goals">
+      <div class="section-head">
+        <h2>四大工作主軸</h2>
+        <div class="section-note" id="lastUpdated">尚未手動更新</div>
+      </div>
+      <nav class="axis-overview" aria-label="四大工作主軸快速導覽">
+        <a class="axis-quick-card" href="#axis-map" style="--axis-accent:#7c3aed; --axis-soft:#f1eafe;">
+          <span class="axis-quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z"/><path d="M9 4.5v13M15 6.5v13"/><circle cx="12" cy="11" r="2"/></svg>
+          </span>
+          <span class="axis-quick-copy"><span class="axis-quick-kicker">主軸 01</span><span class="axis-quick-title">AI 課程定位</span><span class="axis-quick-note">AI MAP 學苑</span></span>
+        </a>
+        <a class="axis-quick-card" href="#axis-tool" style="--axis-accent:#2ba98f; --axis-soft:#e5f8f3;">
+          <span class="axis-quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 6.5a4 4 0 01-5 5L4 17l3 3 5.5-5.5a4 4 0 005-5L15 12l-3-3z"/><path d="M16 4l4 4"/></svg>
+          </span>
+          <span class="axis-quick-copy"><span class="axis-quick-kicker">主軸 02</span><span class="axis-quick-title">AI 工具開發</span><span class="axis-quick-note">實用工具落地</span></span>
+        </a>
+        <a class="axis-quick-card" href="#axis-course" style="--axis-accent:#246bfe; --axis-soft:#e9f0ff;">
+          <span class="axis-quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 016.5 3H11v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M20 5.5A2.5 2.5 0 0017.5 3H13v16h4.5a2.5 2.5 0 012.5 2.5z"/><path d="M7 8h2M15 8h2"/></svg>
+          </span>
+          <span class="axis-quick-copy"><span class="axis-quick-kicker">主軸 03</span><span class="axis-quick-title">共同規劃 AI 課程</span><span class="axis-quick-note">五階段共創</span></span>
+        </a>
+        <a class="axis-quick-card" href="#axis-video" style="--axis-accent:#f08a24; --axis-soft:#fff2e3;">
+          <span class="axis-quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/><path d="M7 2v3M17 2v3"/></svg>
+          </span>
+          <span class="axis-quick-copy"><span class="axis-quick-kicker">主軸 04</span><span class="axis-quick-title">AI 運用短影音</span><span class="axis-quick-note">阿銘瘋 AI</span></span>
+        </a>
+      </nav>
+      <div class="project-grid">
+        <article class="project-card" id="axis-map" style="--accent:#7c3aed; --soft:#f1eafe;">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/><path d="M5 5l2 2M19 5l-2 2"/></svg></div>
+            <span class="status" id="mapStatus">初稿完成</span>
+          </div>
+          <h3>AI課程定位</h3>
+          <p class="desc">透過一致的課程構面，讓所有 AI 課程都能被精準定位，協助學習者快速找到合適內容。</p>
+          <div class="highlight">目前成果：<strong>「AI MAP學苑」初稿</strong><br><a class="goal-link missing" id="mapLink" href="#" target="_blank" rel="noopener">尚未填寫連結（選填）</a></div>
+          <div class="status-row"><span>目前進度</span><strong id="mapValue">50%</strong></div>
+          <div class="progress"><span id="mapBar" style="width:50%"></span></div>
+          <button class="card-action-btn" id="openMapEditor">更新 AI課程定位</button>
+          <div class="card-foot">年度目標：完成 AI 課程構面與定位架構</div>
+        </article>
+
+        <article class="project-card" id="axis-tool" style="--accent:#2ba98f; --soft:#e5f8f3;">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></div>
+            <span class="status" id="passportStatus">進行中</span>
+          </div>
+          <h3>AI 工具開發</h3>
+          <p class="desc">運用 AI 協助開發實用工具，團隊年度目標為完成 1 項；工作上 AI 工具開發數量不設上限。</p>
+          <div class="stage-list" aria-label="證照考照通行證開發階段">
+            <div class="stage-step" id="passportStagePreview0"><span class="stage-dot">1</span><span>內容整理</span></div>
+            <div class="stage-step" id="passportStagePreview1"><span class="stage-dot">2</span><span>先做 PA</span></div>
+            <div class="stage-step" id="passportStagePreview2"><span class="stage-dot">3</span><span>擴充與整合</span></div>
+            <div class="stage-step" id="passportStagePreview3"><span class="stage-dot">4</span><span>講師／業務相關同仁試用</span></div>
+            <div class="stage-step" id="passportStagePreview4"><span class="stage-dot">5</span><span>上架沙盒或 NAP</span></div>
+          </div>
+          <div class="highlight"><strong>「證照考照通行證」</strong><br><a class="goal-link missing" id="passportLink" href="#" target="_blank" rel="noopener">填寫連結（選填）</a></div>
+          <div class="status-row"><span>完成階段</span><strong id="passportValue">3 / 5</strong></div>
+          <div class="progress"><span id="passportBar" style="width:60%"></span></div>
+          <button class="card-action-btn" id="openPassportEditor">更新工具進度</button>
+          <div class="tool-files" id="toolFiles">
+            <div class="tool-files-head"><strong>相關檔案</strong><span id="toolFilesCount">0 個檔案</span></div>
+            <input id="toolFileInput" type="file" multiple hidden />
+            <button class="card-action-btn" id="toolFileUploadBtn" type="button">＋ 上傳檔案</button>
+            <div class="tool-file-list" id="toolFileList" aria-live="polite"></div>
+            <p class="tool-files-note">檔案保存在此瀏覽器，單檔上限 25 MB；換瀏覽器或清除瀏覽資料後不會保留。</p>
+          </div>
+          <div class="card-foot">完成五個階段後列為年度團隊成果</div>
+        </article>
+
+        <article class="project-card" id="axis-course" style="--accent:#246bfe; --soft:#e9f0ff;">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 016.5 3H11v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M20 5.5A2.5 2.5 0 0017.5 3H13v16h4.5a2.5 2.5 0 012.5 2.5z"/></svg></div>
+            <span class="status" id="courseStatus">待啟動</span>
+          </div>
+          <h3>共同規劃 AI 課程</h3>
+          <p class="desc">共同開發明年度適合業務同仁的 AI 課程，讓內容貼近日常工作情境並可實際應用。</p>
+          <div class="highlight">目前規劃課程：<strong id="currentCourseValue">尚未選擇</strong></div>
+          <div class="stage-list" aria-label="課程開發階段">
+            <div class="stage-step" id="stagePreview0"><span class="stage-dot">1</span><span>議題交流與組隊</span></div>
+            <div class="stage-step" id="stagePreview1"><span class="stage-dot">2</span><span>教案初稿</span></div>
+            <div class="stage-step" id="stagePreview2"><span class="stage-dot">3</span><span>小組說明與回饋</span></div>
+            <div class="stage-step" id="stagePreview3"><span class="stage-dot">4</span><span>完成修改並送審</span></div>
+            <div class="stage-step" id="stagePreview4"><span class="stage-dot">5</span><span>成果展演</span></div>
+          </div>
+          <div class="status-row"><span>完成階段</span><strong id="courseValue">0 / 5</strong></div>
+          <div class="progress"><span id="courseBar" style="width:0%"></span></div>
+          <button class="card-action-btn" id="openCourseEditor">更新課程規劃</button>
+          <div class="card-foot">目標期限：年底前完成</div>
+        </article>
+
+        <article class="project-card" id="axis-video" style="--accent:#f08a24; --soft:#fff2e3;">
+          <div class="card-top">
+            <div class="icon-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg></div>
+            <span class="status" id="videoStatus">待製作</span>
+          </div>
+          <h3>AI 運用短影音_阿銘瘋AI</h3>
+          <p class="desc">依課程主題製作短篇實務影音，記錄實際上架時間，並於年底前發布至學習網。</p>
+          <div class="highlight">年度交付：<strong>3 支短影片完成上架</strong></div>
+          <div class="status-row"><span>已上架</span><strong><span id="videoCount">0</span> / 3 支</strong></div>
+          <div class="progress"><span id="videoBar" style="width:0%"></span></div>
+          <button class="card-action-btn" id="openVideoFromCard">新增短影音紀錄</button>
+          <div class="card-foot">目標期限：年底前完成並上架學習網</div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="courseTimelineTitle">
+      <div class="section-head">
+        <h2 id="courseTimelineTitle">共同規劃 AI 課程｜執行時間軸</h2>
+        <div class="section-note">2026 年 10 月至 2027 年 1 月</div>
+      </div>
+      <div class="panel course-roadmap">
+        <div class="course-timeline">
+          <article class="course-milestone">
+            <span class="milestone-marker">01</span>
+            <div class="milestone-card">
+              <time class="milestone-time">10月中</time>
+              <h3>議題交流與組隊</h3>
+              <dl><dt>內容</dt><dd>北、中、南小組成員帶著各自的議題來討論（須提供課程規劃書），並選出小組長。</dd><dt>目標</dt><dd>決定 AI 課程主題與方向，並分配工作。</dd></dl>
+            </div>
+          </article>
+          <article class="course-milestone">
+            <span class="milestone-marker">02</span>
+            <div class="milestone-card">
+              <time class="milestone-time">12月初</time>
+              <h3>教案初稿</h3>
+              <dl><dt>內容</dt><dd>產出教案初稿。</dd><dt>目標</dt><dd>完成教案初版製作。</dd></dl>
+            </div>
+          </article>
+          <article class="course-milestone">
+            <span class="milestone-marker">03</span>
+            <div class="milestone-card">
+              <time class="milestone-time">12月底</time>
+              <h3>小組說明與回饋</h3>
+              <dl><dt>內容</dt><dd>向專案小組成員說明教案內容。</dd><dt>目標</dt><dd>由小組成員提供回饋與建議。</dd></dl>
+            </div>
+          </article>
+          <article class="course-milestone">
+            <span class="milestone-marker">04</span>
+            <div class="milestone-card">
+              <time class="milestone-time">1月初</time>
+              <h3>完成修改並送審</h3>
+              <dl><dt>內容</dt><dd>教案修改完畢後送審。</dd><dt>目標</dt><dd>完成教案的最後一哩路。</dd></dl>
+            </div>
+          </article>
+          <article class="course-milestone">
+            <span class="milestone-marker">05</span>
+            <div class="milestone-card">
+              <time class="milestone-time">1月底</time>
+              <h3>成果展演</h3>
+              <dl><dt>內容</dt><dd>團習或各培訓科共同會議時，由各點小組成員進行展演。</dd><dt>目標</dt><dd>為明年開課進行準備。</dd></dl>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="details">
+      <div class="section-head">
+        <h2>開發與上架明細</h2>
+        <div class="section-note">明細不需另外存檔，會保留在此瀏覽器</div>
+      </div>
+      <div class="detail-grid">
+        <article class="panel detail-panel detail-panel-wide">
+          <div class="detail-head">
+            <div>
+              <h3>工作上 AI 工具開發</h3>
+              <p>分為個人使用與團隊使用；拖曳工具卡的「⋮⋮」可左右調整分類。均不列年度完成百分比，個人使用亦不列入年度績效呈現。</p>
+            </div>
+            <button class="add-btn" id="openToolDialog">＋ 新增工具</button>
+          </div>
+          <div class="record-list" id="toolList" aria-live="polite"></div>
+          <div class="tool-stats" aria-labelledby="toolStatsTitle">
+            <div class="tool-stats-head">
+              <h4 class="tool-stats-title" id="toolStatsTitle">工具分類統計</h4>
+              <span class="tool-stats-total">合計 <strong id="toolStatsTotal">0</strong> 項</span>
+            </div>
+            <div class="tool-chart" id="toolStatsChart" role="img" aria-label="個人使用與團隊使用工具數量長條圖">
+              <div class="tool-chart-row">
+                <span class="tool-chart-label">個人使用</span>
+                <div class="tool-chart-track"><span class="tool-chart-bar personal" id="personalToolStatsBar"></span></div>
+                <span class="tool-chart-value"><strong id="personalToolStatsCount">0</strong> 項・<span id="personalToolStatsPercent">0%</span></span>
+              </div>
+              <div class="tool-chart-row">
+                <span class="tool-chart-label">團隊使用</span>
+                <div class="tool-chart-track"><span class="tool-chart-bar team" id="teamToolStatsBar"></span></div>
+                <span class="tool-chart-value"><strong id="teamToolStatsCount">0</strong> 項・<span id="teamToolStatsPercent">0%</span></span>
+              </div>
+            </div>
+            <div class="tool-developer-stats">
+              <div class="tool-developer-head">
+                <h5 class="tool-developer-title">依開發者統計</h5>
+                <div class="tool-developer-legend" aria-label="圖例">
+                  <span><i class="personal"></i>個人使用</span>
+                  <span><i class="team"></i>團隊使用</span>
+                </div>
+              </div>
+              <div class="tool-developer-chart" id="toolDeveloperStatsChart" aria-live="polite"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel detail-panel">
+          <div class="detail-head">
+            <div>
+              <h3>AI 運用短影音_阿銘瘋AI</h3>
+              <p>新增課程主題、上架時間、觀看次數與統計日期；前 3 支列入年度目標，第 4 支為額外成果。</p>
+            </div>
+            <button class="add-btn" id="openVideoDialog">＋ 新增主題</button>
+          </div>
+          <div class="record-list" id="videoList" aria-live="polite"></div>
+        </article>
+
+        <article class="panel detail-panel">
+          <div class="detail-head">
+            <div>
+              <h3>證照考照通行證｜成員建議回饋</h3>
+              <p>記錄專案成員的試用意見、改善建議及提出日期。</p>
+            </div>
+            <button class="add-btn" id="openPassportFeedbackDialog">＋ 新增回饋</button>
+          </div>
+          <div class="record-list" id="passportFeedbackList" aria-live="polite" aria-label="成員建議回饋紀錄，可上下捲動" tabindex="0"></div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>專案驅動團隊</h2>
+        <div class="section-note">跨區協作矩陣</div>
+      </div>
+      <div class="panel team-panel">
+        <div class="team-banner">
+          <div>
+            <h3>跨區協作，依專長共同推進</h3>
+            <p>依課程開發、工具開發與短影音三條工作線分工</p>
+          </div>
+          <div class="pm-chip"><span class="pm-avatar">PM</span><span>韓○逸・南區</span></div>
+        </div>
+        <div class="table-scroll">
+          <table class="team-table">
+            <thead><tr><th scope="col">單位</th><th scope="col">AI 課程開發</th><th scope="col">AI 工具開發</th><th scope="col">短影音</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">北區</th><td><div class="member-list"><span class="member" style="--member-color:#246bfe">林○頤</span><span class="member" style="--member-color:#246bfe">呂○安</span></div></td><td><div class="member-list"><span class="member" style="--member-color:#2ba98f">徐○窈</span></div></td><td><span class="empty">尚無配置</span></td></tr>
+              <tr><th scope="row">中區</th><td><div class="member-list"><span class="member" style="--member-color:#246bfe">林○珊</span></div></td><td><div class="member-list"><span class="member" style="--member-color:#2ba98f">柯○瑋</span></div></td><td><span class="empty">尚無配置</span></td></tr>
+              <tr><th scope="row">南區</th><td><div class="member-list"><span class="member" style="--member-color:#246bfe">顏○品</span><span class="member" style="--member-color:#246bfe">黃○婷</span></div></td><td><div class="member-list"><span class="member" style="--member-color:#2ba98f">陳○光</span></div></td><td><div class="member-list"><span class="member" style="--member-color:#f08a24">潘○銘</span></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="team-foot"><span>協作成員 9 位・專案 PM 1 位</span><span>共 3 個跨區團隊</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>年度推進藍圖</h2>
+        <div class="section-note">由成果反推執行節點</div>
+      </div>
+      <div class="bottom-grid">
+        <div class="panel">
+          <div class="timeline">
+            <div class="timeline-item" style="--dot:#2ba98f">
+              <div class="timeline-head"><span class="timeline-title">完成團隊 AI 工具</span><span class="timeline-date">已完成</span></div>
+              <p>「證照考照通行證」完成開發，團隊年度工具目標達標。</p>
+            </div>
+            <div class="timeline-item" style="--dot:#246bfe">
+              <div class="timeline-head"><span class="timeline-title">盤點業務同仁需求與課程情境</span><span class="timeline-date">規劃階段</span></div>
+              <p>蒐集常見工作痛點，確立明年度 AI 課程主題、學習目標與教學形式。</p>
+            </div>
+            <div class="timeline-item" style="--dot:#f08a24">
+              <div class="timeline-head"><span class="timeline-title">製作「阿銘瘋 AI」系列短影音</span><span class="timeline-date">製作階段</span></div>
+              <p>完成腳本、拍攝、剪輯及上架，共 3 支短影片。</p>
+            </div>
+            <div class="timeline-item" style="--dot:#102a43">
+              <div class="timeline-head"><span class="timeline-title">成果驗收與明年度銜接</span><span class="timeline-date">年底前</span></div>
+              <p>確認所有成果完成，整理課程內容與可延續推廣的 AI 應用案例。</p>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h2 style="font-size:20px; margin-bottom:18px;">近期行動焦點</h2>
+          <div class="focus-list">
+            <div class="focus"><div class="focus-num">01</div><div><strong>講師與業務相關同仁試用</strong><span>由使用受眾（講師與業務相關同仁）開始使用，收集建議與回饋。</span></div></div>
+            <div class="focus"><div class="focus-num">02</div><div><strong>排定 3 支影片主題</strong><span>為每支影片定義單一問題與可帶走的技巧。</span></div></div>
+            <div class="focus"><div class="focus-num">03</div><div><strong>建立固定更新節奏</strong><span>建議每月檢視一次進度與待辦事項。</span></div></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="performance">
+      <div class="section-head">
+        <h2><span id="performanceYear"></span>年度績效呈現</h2>
+        <label class="year-filter">查看年度 <select id="performanceYearSelect" aria-label="選擇績效年度"></select></label>
+      </div>
+      <div class="panel performance-panel">
+        <div class="performance-head">
+          <div>
+            <h3>專案成員貢獻儀表板</h3>
+            <p>記錄可歸屬個人的專案協作與成果，保留具體事證供年度回顧。</p>
+          </div>
+          <div class="performance-actions">
+            <button class="add-btn" id="openContributionDialog">＋ 新增貢獻</button>
+            <label class="export-member">下載指定成員
+              <select id="exportMemberSelect" aria-label="選擇要下載績效儀表板的成員"></select>
+            </label>
+            <button class="download-btn" id="downloadPerformancePng" type="button">↓ 下載 PNG</button>
+          </div>
+        </div>
+        <div class="team-performance">
+          <div class="team-achievement"><strong>共同規劃 AI 課程・教案開發</strong><span>列為團隊共同績效，不拆分至個人成績。</span></div>
+          <div class="team-achievement"><strong>AI 工具開發</strong><span>年度核心工具列為團隊共同績效；工作上 AI 工具僅「團隊使用」類別依講師計入個人。</span></div>
+        </div>
+        <div class="performance-note">團隊使用的工作上 AI 工具會依「開發者姓名」計入同名成員，個人使用工具不列入年度績效；證照考照通行證的建議回饋會依成員及日期自動計入。</div>
+        <div class="contribution-grid" id="contributionGrid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">年度 AI 專案進度儀表板・資料儲存於此瀏覽器</footer>
+
+  <dialog id="mapDialog">
+    <form method="dialog" id="mapForm">
+      <div class="modal-head">
+        <h3>更新 AI課程定位</h3>
+        <button class="close-btn" type="button" data-close-dialog="mapDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="mapStatusInput">AI MAP學苑進度</label>
+          <select id="mapStatusInput"><option value="notStarted">尚未開始</option><option value="draft">初稿完成</option><option value="complete">正式完成</option></select>
+        </div>
+        <div class="field"><label for="mapUrlInput">AI MAP學苑連結 <span class="optional-note">（選填）</span></label><input id="mapUrlInput" type="text" inputmode="url" placeholder="可貼上網址或內部連結" /></div>
+      </div>
+      <div class="modal-actions"><button class="btn btn-secondary" type="button" data-close-dialog="mapDialog">取消</button><button class="btn btn-primary" value="default">儲存定位</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="passportDialog">
+    <form method="dialog" id="passportForm">
+      <div class="modal-head">
+        <h3>更新證照考照通行證</h3>
+        <button class="close-btn" type="button" data-close-dialog="passportDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="passportUrlInput">證照考照通行證連結 <span class="optional-note">（選填）</span></label><input id="passportUrlInput" type="text" inputmode="url" placeholder="可貼上網址或內部連結" /></div>
+        <div class="field">
+          <label>五階段進度</label>
+          <div class="stage-options">
+            <label class="stage-check"><input id="passportStage0" type="checkbox" />1. 內容整理</label>
+            <label class="stage-check"><input id="passportStage1" type="checkbox" />2. 先做 PA</label>
+            <label class="stage-check"><input id="passportStage2" type="checkbox" />3. 擴充與整合</label>
+            <label class="stage-check"><input id="passportStage3" type="checkbox" />4. 講師／業務相關同仁試用</label>
+            <label class="stage-check"><input id="passportStage4" type="checkbox" />5. 上架沙盒或 NAP</label>
+          </div>
+          <small>目前先依「已開發」狀態預設前三階段完成，可在此調整。</small>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn btn-secondary" type="button" data-close-dialog="passportDialog">取消</button><button class="btn btn-primary" value="default">儲存工具進度</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="courseDialog">
+    <form method="dialog" id="courseForm">
+      <div class="modal-head">
+        <h3>更新共同規劃 AI 課程</h3>
+        <button class="close-btn" type="button" data-close-dialog="courseDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="currentCourseInput">目前規劃課程</label><input id="currentCourseInput" type="text" maxlength="100" placeholder="輸入或選擇目前正在規劃的課程" list="courseSuggestions" /><datalist id="courseSuggestions"><option value="明年度業務同仁 AI 課程"></option></datalist></div>
+        <div class="field">
+          <label>時間軸五步驟進度</label>
+          <div class="stage-options">
+            <label class="stage-check"><input id="courseStage0" type="checkbox" />1. 議題交流與組隊</label>
+            <label class="stage-check"><input id="courseStage1" type="checkbox" />2. 教案初稿</label>
+            <label class="stage-check"><input id="courseStage2" type="checkbox" />3. 小組說明與回饋</label>
+            <label class="stage-check"><input id="courseStage3" type="checkbox" />4. 完成修改並送審</label>
+            <label class="stage-check"><input id="courseStage4" type="checkbox" />5. 成果展演</label>
+          </div>
+          <small>五個步驟與下方執行時間軸一致，每完成一步即計入 20% 課程進度。</small>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="btn btn-secondary" type="button" data-close-dialog="courseDialog">取消</button><button class="btn btn-primary" value="default">儲存課程進度</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="toolDialog">
+    <form method="dialog" id="toolForm">
+      <div class="modal-head">
+        <h3 id="toolDialogTitle">新增工作上 AI 工具</h3>
+        <button class="close-btn" type="button" data-close-dialog="toolDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="lecturerInput">開發者姓名</label>
+          <input id="lecturerInput" type="text" list="toolDeveloperMembersList" maxlength="30" placeholder="可選擇目前成員或自行輸入姓名" autocomplete="off" required />
+          <datalist id="toolDeveloperMembersList"></datalist>
+          <small>可從目前專案成員快速選擇，也可直接輸入其他開發者姓名。</small>
+        </div>
+        <div class="field"><label for="toolNameInput">工具名稱</label><input id="toolNameInput" type="text" maxlength="80" required /></div>
+        <div class="field"><label for="toolUsageInput">使用分類</label><select id="toolUsageInput" required><option value="personal">個人使用</option><option value="team">團隊使用</option></select><small>可於此選擇，新增後也可拖曳調整分類。</small></div>
+        <div class="field"><label for="toolDescriptionInput">功能說明</label><textarea id="toolDescriptionInput" maxlength="300" required></textarea></div>
+        <div class="field"><label for="toolUrlInput">工具連結 <span class="optional-note">（選填）</span></label><input id="toolUrlInput" type="url" inputmode="url" placeholder="https://" /></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-dialog="toolDialog">取消</button>
+        <button class="btn btn-primary" id="toolSubmitLabel" value="default">新增工具</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="videoDialog">
+    <form method="dialog" id="videoForm">
+      <div class="modal-head">
+        <h3 id="videoDialogTitle">新增短影音紀錄</h3>
+        <button class="close-btn" type="button" data-close-dialog="videoDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="videoTopicInput">課程主題</label><input id="videoTopicInput" type="text" maxlength="100" required /></div>
+        <label class="stage-check"><input id="videoPublishedInput" type="checkbox" />已上架</label>
+        <div class="field"><label for="videoDateInput">上架月份 <span class="optional-note">（未上架可填預計月份）</span></label><input id="videoDateInput" type="month" /></div>
+        <div class="field"><label for="videoUrlInput">影片連結 <span class="optional-note">（選填）</span></label><input id="videoUrlInput" type="text" inputmode="url" placeholder="可貼上影片網址或內部連結" /></div>
+        <div class="field"><label for="videoViewsInput">觀看次數 <span class="optional-note">（選填）</span></label><input id="videoViewsInput" type="number" min="0" step="1" inputmode="numeric" placeholder="例如 1250" /></div>
+        <div class="field"><label for="videoViewsDateInput">統計日期 <span class="optional-note">（填寫觀看次數時必填）</span></label><input id="videoViewsDateInput" type="date" /></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-dialog="videoDialog">取消</button>
+        <button class="btn btn-primary" id="videoSubmitLabel" value="default">新增紀錄</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="contributionDialog">
+    <form method="dialog" id="contributionForm">
+      <div class="modal-head">
+        <h3 id="contributionDialogTitle">新增個人貢獻紀錄</h3>
+        <button class="close-btn" type="button" data-close-dialog="contributionDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="contributionMemberInput">專案成員</label><select id="contributionMemberInput" required></select></div>
+        <div class="field"><label for="contributionTypeInput">貢獻類型</label><select id="contributionTypeInput" required><option>短影音製作</option><option>專案管理與協調</option><option>其他個人貢獻</option></select></div>
+        <div class="field"><label for="contributionDescriptionInput">貢獻說明</label><textarea id="contributionDescriptionInput" maxlength="300" required></textarea></div>
+        <div class="field"><label for="contributionDateInput">完成日期 <span class="optional-note">（選填）</span></label><input id="contributionDateInput" type="date" /></div>
+        <div class="field"><label for="contributionUrlInput">佐證連結 <span class="optional-note">（選填）</span></label><input id="contributionUrlInput" type="url" inputmode="url" placeholder="https://" /></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-dialog="contributionDialog">取消</button>
+        <button class="btn btn-primary" id="contributionSubmitLabel" value="default">新增貢獻</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="passportFeedbackDialog">
+    <form method="dialog" id="passportFeedbackForm">
+      <div class="modal-head">
+        <h3 id="passportFeedbackDialogTitle">新增成員建議回饋</h3>
+        <button class="close-btn" type="button" data-close-dialog="passportFeedbackDialog" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="passportFeedbackMemberInput">提供建議成員</label>
+          <input id="passportFeedbackMemberInput" type="text" list="passportFeedbackMembersList" maxlength="30" placeholder="可選擇既有成員或自行輸入姓名" autocomplete="off" required />
+          <datalist id="passportFeedbackMembersList"></datalist>
+        </div>
+        <div class="field"><label for="passportFeedbackContentInput">建議回饋內容</label><textarea id="passportFeedbackContentInput" maxlength="500" required></textarea></div>
+        <div class="field"><label for="passportFeedbackDateInput">回饋日期</label><input id="passportFeedbackDateInput" type="date" required /></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-close-dialog="passportFeedbackDialog">取消</button>
+        <button class="btn btn-primary" id="passportFeedbackSubmitLabel" value="default">新增回饋</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast">進度已儲存在此瀏覽器</div>
+
+  <script>
+    const STORAGE_KEY = 'ai-project-dashboard-v1';
+    const defaults = {
+      courseStages: [false, false, false, false, false], passportStages: [true, true, true, false, false], tools: [], videos: [], contributions: [], passportFeedbacks: [],
+      mapStatus: 'draft', mapUrl: '', passportUrl: '', currentCourse: '', updatedAt: ''
+    };
+    // 內建資料（2026/12/07 匯出）：此瀏覽器沒有自己的存檔時使用；瀏覽器有存檔時以存檔為優先
+    const seedData = {"courseStages":[true,true,false,false,false],"passportStages":[true,true,true,true,false],"tools":[{"id":"tool-1791166004346-1e140ea32daec","year":"2026","lecturer":"韓○逸","name":"MeetFlow喬好會","description":"MeetFlow 喬好會讓主辦人快速建立會議投票，參與者免登入即可選擇時段。系統自動統計並推薦最佳時間，定案後可複製會議資訊與 LINE 通知，讓安排會議更輕鬆便利。","url":"https://meetflow-qiaohui.kidhan33.chatgpt.site/","usage":"team"},{"id":"tool-1791166061657-e739c25fc87808","year":"2026","lecturer":"林○珊","name":"131共學牆","description":"本共學牆用GPT SITE製作，網頁涵蓋三大功能，讓學員撰寫131學習心得、共學牆、AI即時統整，同時置入倒數計時器小功能方便主持人運用\n學員可於課後/會議後填寫131學習心得，於共學牆會出現可視化牌卡，呈現學員131學習心得，彼此可即時交流、點擊共鳴及進行私人筆記，AI可即時統整大家的行動計劃，協助主管、主持人或講師掌握重點","url":"https://ai-131-learning-wall.cathaywalker.chatgpt.site","usage":"team"},{"id":"tool-1791166087104-bb0af90cce3538","year":"2026","lecturer":"中區培訓科","name":"商學院專案進度控管平台","description":"平台以GEMINI製作，可進行全年度商學院製課講師安排、課程統計儀表板(全體/各科)、各科製課講師資料更新，亦提供檔案下載功能，讓PM及講師掌握時程及完成狀況","url":"","usage":"personal"},{"id":"tool-1791166117436-23c55f0397cf2","year":"2026","lecturer":"中區培訓科","name":"倒數計時器、抽籤工具","description":"倒數計時器以GPT製作、抽籤工具以GEMINI製作，可讓講師在課程/會議時運用的小工具","url":"https://share.gemini.google/EGMUARD9YDTa","usage":"team"},{"id":"tool-1791258134706-f2916cf23a603","year":"2026","lecturer":"韓○逸","name":"開錄 GoRecord","usage":"team","description":"「開錄 GoRecord」是免安裝的網頁錄影工具，可錄螢幕、鏡頭與聲音，內建可調速度與字體的提詞機，錄完自動轉成 MP4，全程在本機處理、不上傳。","url":""},{"id":"tool-1792657640022-634f35e909c488","year":"2026","lecturer":"韓○逸","name":"簡報倒數計時器","usage":"team","description":"這款簡報計時器以圓角正方形呈現，提供倒數光條、快速調整時間、多種外觀主題與背景音樂，並支援置頂顯示及隱藏操作，讓教學與會議掌握節奏。","url":""},{"id":"tool-1792658087098-d3a7665dce3e7","year":"2026","lecturer":"韓○逸","name":"AI專案進度Dashboard","usage":"personal","description":"本網站整合教育訓練部2026年度四大AI工作主軸，呈現課程定位、工具開發、共同教案與短影音進度，並記錄成員分工、回饋及個人貢獻，方便團隊掌握成果，作為年底績效參考。","url":""},{"id":"tool-1792658447264-62c14b4a210518","year":"2026","lecturer":"韓○逸","name":"AI MAP學苑","usage":"personal","description":"AI MAP學苑以保險銷售六大流程為架構，整合課程定位、互動分布、學習分級與適課推薦，協助業務同仁快速找到課程，並讓培訓人員掌握能力缺口、課程重疊與後續開發方向","url":"https://ai-sales-course-atlas.kidhan33.chatgpt.site/#top"},{"id":"tool-1793061178595-96db264f795178","year":"2026","lecturer":"柯○瑋","name":"ATD Learning Companion學習筆記","usage":"team","description":"是活動期間的個人學習助手，可查看議程、講座資訊與場次提醒。使用時先選擇場次，在筆記頁記錄觀念、重點做法、可分享的亮點與行動方案，也能拍照保存投影片。筆記可搜尋、收藏，再整理成行動方案，設定行動方案；報告頁可匯出 Markdown 或 PDF。另有行事曆下載及離線使用功能。資料保存在目前瀏覽器，請定期下載含照片的完整備份；換裝置或瀏覽器不會自動同步。","url":""}],"videos":[{"id":"video-1791166264314-724103c07a5ed8","topic":"一句話變一張圖","publishedAt":"2026-09","published":true,"url":"","views":2371,"viewsDate":"2026-12-07"},{"id":"video-1791166283748-b4afee2cf72d08","topic":"免修圖免棚拍！讓AI一鍵生成你的專業形象照","publishedAt":"2026-10","published":true,"url":"","views":3581,"viewsDate":"2026-12-07"},{"id":"video-1791166298974-62324d111531c","topic":"不用會畫畫，讓AI幫你產出專屬Q版貼圖","publishedAt":"2026-11","published":true,"url":"","views":1827,"viewsDate":"2026-12-07"},{"id":"video-1796630248916-7d3187e297c5e8","topic":"新年新希望，AI來實現！一鍵做出2027中英文個人賀卡","publishedAt":"2026-12","published":true,"url":"","views":581,"viewsDate":"2026-12-07"}],"contributions":[],"passportFeedbacks":[],"mapStatus":"complete","mapUrl":"https://ai-sales-course-atlas.kidhan33.chatgpt.site/","passportUrl":"","currentCourse":"AI × LINE 貼圖創作工作坊","updatedAt":"2026/12/07 下午03:59"};
+    const cloneSeed = () => ({ ...defaults, ...JSON.parse(JSON.stringify(seedData)) });
+    let state = cloneSeed();
+    let editingToolId = null;
+    let editingVideoId = null;
+    let editingContributionId = null;
+    let editingPassportFeedbackId = null;
+    let draggedToolId = null;
+    let selectedPerformanceYear = String(new Date().getFullYear());
+
+    const $ = (id) => document.getElementById(id);
+    const stageNames = ['議題交流與組隊', '教案初稿', '小組說明與回饋', '完成修改並送審', '成果展演'];
+    const members = [
+      { name: '韓○逸', area: '南區', roles: ['專案 PM'] },
+      { name: '林○頤', area: '北區', roles: ['AI 課程開發'] },
+      { name: '呂○安', area: '北區', roles: ['AI 課程開發'] },
+      { name: '徐○窈', area: '北區', roles: ['AI 工具開發'] },
+      { name: '林○珊', area: '中區', roles: ['AI 課程開發'] },
+      { name: '柯○瑋', area: '中區', roles: ['AI 工具開發'] },
+      { name: '顏○品', area: '南區', roles: ['AI 課程開發'] },
+      { name: '黃○婷', area: '南區', roles: ['AI 課程開發'] },
+      { name: '陳○光', area: '南區', roles: ['AI 工具開發'] },
+      { name: '潘○銘', area: '南區', roles: ['短影音'] }
+    ];
+    const passportFeedbackMembers = [...members.map((member) => member.name), '吳○儀', '簡○齊'];
+    const teamUsageToolNames = new Set(['倒數計時器', '抽籤工具', '倒數計時器、抽籤工具', 'MeetFlow喬好會', '131共學牆'].map(normalizeToolKey));
+    const personalUsageToolNames = new Set(['商學院專案進度控管平台'].map(normalizeToolKey));
+
+    function normalizeMemberName(value) {
+      return String(value || '').trim() === '顏○品' ? '顏○品' : String(value || '').trim();
+    }
+
+    function normalizeToolKey(value) {
+      return String(value || '').replace(/\s+/g, '').toLocaleLowerCase();
+    }
+
+    function resolveToolUsage(name, requestedUsage) {
+      if (requestedUsage === 'team' || requestedUsage === 'personal') return requestedUsage;
+      const key = normalizeToolKey(name);
+      if (teamUsageToolNames.has(key)) return 'team';
+      if (personalUsageToolNames.has(key)) return 'personal';
+      return 'personal';
+    }
+
+    function uid(prefix) {
+      return prefix + '-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+
+    function safeUrl(value) {
+      const url = String(value || '').trim();
+      if (/^(https?|file):\/\//i.test(url)) return url;
+      if (/^[a-zA-Z]:[\\/]/.test(url)) return 'file:///' + url.replaceAll('\\', '/');
+      if (/^[\w.-]+(?:\.[\w.-]+|\/)/i.test(url)) return 'https://' + url;
+      return '';
+    }
+
+    function normalizeMonth(value) {
+      const match = String(value || '').match(/^(\d{4})-(\d{2})/);
+      return match ? match[1] + '-' + match[2] : '';
+    }
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved) return;
+
+        const legacyCourse = Number(saved.course) || 0;
+        let courseStages;
+        if (Array.isArray(saved.courseStages) && saved.courseStages.length >= 5) {
+          courseStages = [0, 1, 2, 3, 4].map((index) => Boolean(saved.courseStages[index]));
+        } else if (Array.isArray(saved.courseStages)) {
+          const previousStages = [0, 1, 2].map((index) => Boolean(saved.courseStages[index]));
+          courseStages = [previousStages[0], previousStages[1], previousStages[2], previousStages[2], false];
+        } else {
+          courseStages = [legacyCourse >= 20, legacyCourse >= 40, legacyCourse >= 60, legacyCourse >= 80, legacyCourse >= 100];
+        }
+
+        let videos = [];
+        if (Array.isArray(saved.videos)) {
+          videos = saved.videos.map((video) => ({ ...video, published: video.published !== false, publishedAt: normalizeMonth(video.publishedAt), url: video.url || '' }));
+        } else {
+          const legacyVideoCount = Math.min(3, Math.max(0, Number(saved.videos) || 0));
+          videos = Array.from({ length: legacyVideoCount }, (_, index) => ({
+            id: uid('video'), topic: '影片 ' + (index + 1) + '（待補課程主題）', publishedAt: '', published: true, url: ''
+          }));
+        }
+
+        state = {
+          courseStages,
+          passportStages: Array.isArray(saved.passportStages)
+            ? [0, 1, 2, 3, 4].map((index) => Boolean(saved.passportStages[index]))
+            : [...defaults.passportStages],
+          tools: Array.isArray(saved.tools) ? saved.tools.map((tool) => ({ ...tool, lecturer: normalizeMemberName(tool.lecturer), usage: resolveToolUsage(tool.name, tool.usage), url: tool.url || '', year: tool.year || String(new Date().getFullYear()) })) : [],
+          videos,
+          contributions: Array.isArray(saved.contributions) ? saved.contributions.map((item) => ({ ...item, member: normalizeMemberName(item.member) })) : [],
+          passportFeedbacks: Array.isArray(saved.passportFeedbacks) ? saved.passportFeedbacks.map((item) => ({ ...item, member: normalizeMemberName(item.member) })) : [],
+          mapStatus: ['notStarted', 'draft', 'complete'].includes(saved.mapStatus) ? saved.mapStatus : 'draft',
+          mapUrl: saved.mapUrl || '',
+          passportUrl: saved.passportUrl || '',
+          currentCourse: saved.currentCourse || '',
+          updatedAt: saved.updatedAt || ''
+        };
+      } catch (_) {
+        state = cloneSeed();
+      }
+    }
+
+    function updateTimestamp() {
+      state.updatedAt = new Intl.DateTimeFormat('zh-TW', {
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).format(new Date());
+    }
+
+    function saveState(message) {
+      updateTimestamp();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      $('toast').textContent = message || '進度已儲存在此瀏覽器';
+      $('toast').classList.add('show');
+      setTimeout(() => $('toast').classList.remove('show'), 2200);
+    }
+
+    function courseStatus(completed) {
+      if (completed >= 5) return '已完成';
+      if (completed > 0) return '進行中';
+      return '待啟動';
+    }
+
+    function videoStatus(value) {
+      if (value >= 3) return '已完成';
+      if (value > 0) return '製作上架中';
+      return '待製作';
+    }
+
+    function formatPublishedAt(value) {
+      if (!value) return '尚未填寫';
+      const month = normalizeMonth(value);
+      if (!month) return value;
+      const [year, monthNumber] = month.split('-');
+      return year + '年' + Number(monthNumber) + '月';
+    }
+
+    function renderGoalLink(id, url, activeText, emptyText) {
+      const element = $(id);
+      const validUrl = safeUrl(url);
+      element.classList.toggle('missing', !validUrl);
+      element.href = validUrl || '#';
+      element.textContent = validUrl ? activeText + ' ↗' : emptyText + '（選填）';
+    }
+
+    function renderToolStats() {
+      const personalCount = state.tools.filter((tool) => tool.usage === 'personal').length;
+      const teamCount = state.tools.filter((tool) => tool.usage === 'team').length;
+      const total = personalCount + teamCount;
+      const personalPercent = total ? Math.round(personalCount / total * 100) : 0;
+      const teamPercent = total ? 100 - personalPercent : 0;
+
+      $('toolStatsTotal').textContent = total;
+      $('personalToolStatsCount').textContent = personalCount;
+      $('teamToolStatsCount').textContent = teamCount;
+      $('personalToolStatsPercent').textContent = personalPercent + '%';
+      $('teamToolStatsPercent').textContent = teamPercent + '%';
+      $('personalToolStatsBar').style.width = personalPercent + '%';
+      $('teamToolStatsBar').style.width = teamPercent + '%';
+      $('toolStatsChart').setAttribute('aria-label', '工具分類統計，個人使用 ' + personalCount + ' 項，團隊使用 ' + teamCount + ' 項');
+
+      const developerMap = new Map();
+      state.tools.forEach((tool) => {
+        const developer = normalizeMemberName(tool.lecturer) || '未填姓名';
+        if (!developerMap.has(developer)) developerMap.set(developer, { name: developer, personal: 0, team: 0 });
+        const item = developerMap.get(developer);
+        item[tool.usage === 'team' ? 'team' : 'personal'] += 1;
+      });
+      const developerStats = [...developerMap.values()]
+        .map((item) => ({ ...item, total: item.personal + item.team }))
+        .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'zh-TW'));
+
+      if (!developerStats.length) {
+        $('toolDeveloperStatsChart').innerHTML = '<div class="tool-developer-empty">新增工具後顯示開發者統計</div>';
+        return;
+      }
+
+      const maxDeveloperTotal = Math.max(...developerStats.map((item) => item.total), 1);
+      $('toolDeveloperStatsChart').innerHTML = developerStats.map((item) => {
+        const personalWidth = item.personal / maxDeveloperTotal * 100;
+        const teamWidth = item.team / maxDeveloperTotal * 100;
+        return `<div class="tool-developer-row" aria-label="${escapeHtml(item.name)}，個人使用 ${item.personal} 項，團隊使用 ${item.team} 項，共 ${item.total} 項">
+          <span class="tool-developer-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+          <div class="tool-developer-track">
+            <span class="tool-developer-segment personal" style="width:${personalWidth}%"></span>
+            <span class="tool-developer-segment team" style="width:${teamWidth}%"></span>
+          </div>
+          <span class="tool-developer-value">個人 ${item.personal}・團隊 ${item.team}・共 ${item.total}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderTools() {
+      renderToolStats();
+      if (!state.tools.length) {
+        $('toolList').innerHTML = '<div class="record-empty">尚未新增工作上 AI 工具<br>點選「新增工具」開始建立紀錄</div>';
+        return;
+      }
+      const renderToolRecord = (tool, index, groupTools) => `
+        <details class="record-item record-collapsible" data-tool-card-id="${escapeHtml(tool.id)}"${tool.usage === 'team' ? ` data-team-tool-id="${escapeHtml(tool.id)}"` : ''}>
+          <summary>
+            <div class="record-main">
+              <p class="record-title">${escapeHtml(tool.name)}</p>
+              <span class="record-meta">開發者：${escapeHtml(tool.lecturer)}</span>
+              <span class="publish-badge ${tool.usage === 'team' ? 'published' : 'pending'}">${tool.usage === 'team' ? '團隊使用' : '個人使用'}</span>
+            </div>
+            <span class="tool-summary-actions">
+              <span class="tool-drag-handle" draggable="true" aria-hidden="true" title="拖曳排序或移到另一分類">⋮⋮</span>
+              ${tool.usage === 'team' ? `
+              <button class="tool-order-btn" type="button" data-move-team-tool-id="${escapeHtml(tool.id)}" data-move-direction="-1" aria-label="上移 ${escapeHtml(tool.name)}" title="上移"${index === 0 ? ' disabled' : ''}>↑</button>
+              <button class="tool-order-btn" type="button" data-move-team-tool-id="${escapeHtml(tool.id)}" data-move-direction="1" aria-label="下移 ${escapeHtml(tool.name)}" title="下移"${index === groupTools.length - 1 ? ' disabled' : ''}>↓</button>
+              ` : ''}
+            </span>
+          </summary>
+          <div class="record-collapsible-body">
+            <div class="record-main">
+              <p class="record-desc">${escapeHtml(tool.description)}</p>
+              ${safeUrl(tool.url) ? `<a class="goal-link" href="${escapeHtml(safeUrl(tool.url))}" target="_blank" rel="noopener">開啟工具連結 ↗</a>` : ''}
+            </div>
+            <div class="record-actions">
+              <button class="edit-record-btn" data-edit-tool-id="${escapeHtml(tool.id)}" aria-label="修改 ${escapeHtml(tool.name)}" title="修改">✎</button>
+              <button class="delete-btn" data-tool-id="${escapeHtml(tool.id)}" aria-label="移除 ${escapeHtml(tool.name)}" title="移除">×</button>
+            </div>
+          </div>
+        </details>`;
+      const groups = [
+        { usage: 'personal', title: '個人使用', note: '不列入年度績效呈現' },
+        { usage: 'team', title: '團隊使用', note: '列入年度績效呈現' }
+      ];
+      $('toolList').innerHTML = '<div class="tool-groups-layout">' + groups.map((group) => {
+        const tools = state.tools.filter((tool) => tool.usage === group.usage);
+        return `<section class="tool-group" aria-label="${group.title}">
+          <div class="tool-group-head"><h4 class="tool-group-title">${group.title}（${tools.length}）</h4><span class="tool-group-note">${group.note}</span></div>
+          <div class="tool-group-list" data-tool-drop-zone="${group.usage}">${tools.length ? tools.map((tool, index) => renderToolRecord(tool, index, tools)).join('') : '<div class="tool-group-empty">此分類尚無工具<br>可將工具拖曳至此</div>'}</div>
+        </section>`;
+      }).join('') + '</div>';
+    }
+
+    const VIDEO_GOAL = 3;
+    const VIDEO_MAX = 4;
+
+    function formatViewsDate(value) {
+      const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return match ? match[1] + '/' + match[2] + '/' + match[3] : '';
+    }
+
+    function formatVideoViews(video) {
+      const views = video.views === '' || video.views == null ? null : Number(video.views);
+      if (views === null || !Number.isFinite(views)) return '觀看次數：尚未填寫';
+      const date = formatViewsDate(video.viewsDate);
+      return '觀看次數：' + views.toLocaleString('zh-TW') + ' 次' + (date ? '（統計日期 ' + date + '）' : '');
+    }
+
+    function renderVideos() {
+      if (!state.videos.length) {
+        $('videoList').innerHTML = '<div class="record-empty">尚未新增短影音上架紀錄<br>點選「新增主題」開始建立</div>';
+      } else {
+        $('videoList').innerHTML = state.videos.map((video, index) => `
+          <div class="record-item">
+            <div class="record-main">
+              <p class="record-title">${index + 1}. ${escapeHtml(video.topic)}</p>
+              <span class="publish-badge ${video.published ? 'published' : 'pending'}">${video.published ? '已上架' : '未上架'}</span>
+              <span class="record-meta">${video.published ? '上架月份' : '預計月份'}：${escapeHtml(formatPublishedAt(video.publishedAt))}</span>
+              ${index >= VIDEO_GOAL ? '<span class="record-meta">額外成果（不列入年度 3 支目標）</span>' : ''}
+              <span class="record-meta">${formatVideoViews(video)}</span>
+              ${safeUrl(video.url) ? `<a class="goal-link" href="${escapeHtml(safeUrl(video.url))}" target="_blank" rel="noopener">開啟影片連結 ↗</a>` : ''}
+            </div>
+            <div class="record-actions">
+              <button class="edit-record-btn" data-edit-video-id="${escapeHtml(video.id)}" aria-label="修改 ${escapeHtml(video.topic)}" title="修改">✎</button>
+              <button class="delete-btn" data-video-id="${escapeHtml(video.id)}" aria-label="移除 ${escapeHtml(video.topic)}" title="移除">×</button>
+            </div>
+          </div>`).join('');
+      }
+
+      const reachedTarget = state.videos.length >= VIDEO_MAX;
+      $('openVideoDialog').disabled = reachedTarget;
+      $('openVideoDialog').textContent = reachedTarget ? '已建立 ' + VIDEO_MAX + ' 支' : '＋ 新增主題';
+      $('openVideoFromCard').disabled = reachedTarget;
+      $('openVideoFromCard').textContent = reachedTarget ? '已建立 ' + VIDEO_MAX + ' 支短影音' : '新增短影音紀錄';
+    }
+
+    function renderPassportFeedbacks() {
+      if (!state.passportFeedbacks.length) {
+        $('passportFeedbackList').innerHTML = '<div class="record-empty">尚未新增成員建議回饋<br>點選「新增回饋」開始建立紀錄</div>';
+        return;
+      }
+      $('passportFeedbackList').innerHTML = state.passportFeedbacks
+        .slice()
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+        .map((feedback) => `
+          <div class="record-item">
+            <div class="record-main">
+              <p class="record-title">${escapeHtml(feedback.member)}</p>
+              <span class="record-meta">回饋日期：${escapeHtml(feedback.date)}</span>
+              <p class="record-desc">${escapeHtml(feedback.content)}</p>
+            </div>
+            <div class="record-actions">
+              <button class="edit-record-btn" data-edit-passport-feedback-id="${escapeHtml(feedback.id)}" aria-label="修改 ${escapeHtml(feedback.member)} 的回饋" title="修改">✎</button>
+              <button class="delete-btn" data-passport-feedback-id="${escapeHtml(feedback.id)}" aria-label="移除 ${escapeHtml(feedback.member)} 的回饋" title="移除">×</button>
+            </div>
+          </div>`).join('');
+    }
+
+    function getMemberPerformance(memberName, year = selectedPerformanceYear) {
+      const member = members.find((item) => item.name === memberName);
+      const records = state.contributions.filter((item) => item.member === memberName && getContributionYear(item) === year);
+      const teamTools = state.tools.filter((tool) => tool.usage === 'team' && normalizeMemberName(tool.lecturer) === memberName && String(tool.year || new Date().getFullYear()) === year);
+      const feedbacks = state.passportFeedbacks.filter((feedback) => feedback.member === memberName && getFeedbackYear(feedback) === year);
+      return { member, records, teamTools, feedbacks, totalCount: records.length + teamTools.length + feedbacks.length };
+    }
+
+    function getContributionYear(item) {
+      return String(item.date || '').slice(0, 4) || String(item.year || '') || String(new Date().getFullYear());
+    }
+
+    function getFeedbackYear(item) {
+      return String(item.date || '').slice(0, 4) || String(new Date().getFullYear());
+    }
+
+    function renderContributions() {
+      const availableYears = [...new Set([selectedPerformanceYear, String(new Date().getFullYear()), ...state.contributions.map(getContributionYear).filter(Boolean), ...state.passportFeedbacks.map(getFeedbackYear).filter(Boolean)])].sort((a, b) => b.localeCompare(a));
+      $('performanceYearSelect').innerHTML = availableYears.map((year) => `<option value="${escapeHtml(year)}"${year === selectedPerformanceYear ? ' selected' : ''}>${escapeHtml(year)}</option>`).join('');
+      $('performanceYear').textContent = selectedPerformanceYear + ' ';
+      $('contributionGrid').innerHTML = members.map((member) => {
+        const { records, teamTools, feedbacks, totalCount } = getMemberPerformance(member.name);
+        const contributionItems = records.map((item) => `
+          <div class="contribution-item">
+            <strong>${escapeHtml(item.type)}</strong>・${escapeHtml(item.description)}
+            <span>（${escapeHtml(item.date || '日期未填')}）</span>
+            ${safeUrl(item.url) ? `<a class="goal-link" href="${escapeHtml(safeUrl(item.url))}" target="_blank" rel="noopener">佐證 ↗</a>` : ''}
+            <span class="contribution-controls">
+              <button class="contribution-edit" data-edit-contribution-id="${escapeHtml(item.id)}" aria-label="修改貢獻紀錄" title="修改">✎</button>
+              <button class="contribution-remove" data-contribution-id="${escapeHtml(item.id)}" aria-label="移除貢獻紀錄" title="移除">×</button>
+            </span>
+          </div>`).join('');
+        const toolItems = teamTools.map((tool) => `
+          <div class="contribution-item">
+            <strong>團隊使用 AI 工具</strong>・${escapeHtml(tool.name)}
+            <span>（講師：${escapeHtml(tool.lecturer)}）</span>
+            ${safeUrl(tool.url) ? `<a class="goal-link" href="${escapeHtml(safeUrl(tool.url))}" target="_blank" rel="noopener">工具連結 ↗</a>` : ''}
+          </div>`).join('');
+        const feedbackItems = feedbacks.map((feedback) => `
+          <div class="contribution-item">
+            <strong>證照通行證回饋</strong>・${escapeHtml(feedback.content)}
+            <span>（${escapeHtml(feedback.date || '日期未填')}）</span>
+          </div>`).join('');
+        const items = totalCount ? toolItems + feedbackItems + contributionItems : '<div class="contribution-empty">尚無個人貢獻紀錄</div>';
+
+        return `<article class="person-card">
+          <div class="person-top"><p class="person-name">${escapeHtml(member.name)}</p><span class="person-count">${totalCount}</span></div>
+          <div class="role-tags"><span class="role-tag">${escapeHtml(member.area)}</span>${member.roles.map((role) => `<span class="role-tag">${escapeHtml(role)}</span>`).join('')}</div>
+          <div class="contribution-items">${items}</div>
+        </article>`;
+      }).join('');
+    }
+
+    function render() {
+      state.courseStages = [0, 1, 2, 3, 4].map((index) => Boolean(state.courseStages[index]));
+      state.passportStages = [0, 1, 2, 3, 4].map((index) => Boolean(state.passportStages[index]));
+      state.tools = Array.isArray(state.tools) ? state.tools.map((tool) => ({ ...tool, lecturer: normalizeMemberName(tool.lecturer), usage: resolveToolUsage(tool.name, tool.usage) })) : [];
+      state.videos = Array.isArray(state.videos) ? state.videos.slice(0, VIDEO_MAX) : [];
+      state.contributions = Array.isArray(state.contributions) ? state.contributions : [];
+      state.passportFeedbacks = Array.isArray(state.passportFeedbacks) ? state.passportFeedbacks : [];
+
+      const completedStages = state.courseStages.filter(Boolean).length;
+      const courseProgress = completedStages / 5;
+      const passportCompleted = state.passportStages.filter(Boolean).length;
+      const passportProgress = passportCompleted / 5;
+      const videoCount = state.videos.slice(0, VIDEO_GOAL).filter((video) => video.published).length;
+      const mapProgress = state.mapStatus === 'complete' ? 1 : state.mapStatus === 'draft' ? 0.5 : 0;
+      const completedUnits = mapProgress + passportProgress + courseProgress + videoCount;
+      const overall = Math.round((completedUnits / 6) * 100);
+      const fullyDone = (state.mapStatus === 'complete' ? 1 : 0) + (passportCompleted === 5 ? 1 : 0) + (completedStages === 3 ? 1 : 0) + videoCount;
+
+      $('overallRing').style.setProperty('--progress', overall);
+      $('overallValue').textContent = overall + '%';
+      $('doneCount').textContent = fullyDone;
+      $('deliverableBar').style.width = overall + '%';
+      $('personalCount').textContent = state.tools.length;
+      $('currentCourseValue').textContent = state.currentCourse || '尚未選擇';
+
+      const mapLabels = { notStarted: '尚未開始', draft: '初稿完成', complete: '已完成' };
+      $('mapStatus').textContent = mapLabels[state.mapStatus] || mapLabels.draft;
+      $('mapValue').textContent = Math.round(mapProgress * 100) + '%';
+      $('mapBar').style.width = Math.round(mapProgress * 100) + '%';
+      renderGoalLink('mapLink', state.mapUrl, '開啟 AI MAP學苑', '尚未填寫連結');
+      renderGoalLink('passportLink', state.passportUrl, '開啟證照考照通行證', '填寫連結');
+
+      $('passportStatus').textContent = passportCompleted === 5 ? '已完成' : passportCompleted > 0 ? '進行中' : '待啟動';
+      $('passportValue').textContent = passportCompleted + ' / 5';
+      $('passportBar').style.width = Math.round(passportProgress * 100) + '%';
+      $('passportMetric').textContent = passportCompleted + ' / 5';
+      $('passportMetricBar').style.width = Math.round(passportProgress * 100) + '%';
+      state.passportStages.forEach((done, index) => {
+        const item = $('passportStagePreview' + index);
+        item.classList.toggle('done', done);
+        item.querySelector('.stage-dot').textContent = done ? '✓' : String(index + 1);
+        $('passportStage' + index).checked = done;
+      });
+
+      $('courseValue').textContent = completedStages + ' / 5';
+      $('courseBar').style.width = Math.round(courseProgress * 100) + '%';
+      $('courseStatus').textContent = courseStatus(completedStages);
+      state.courseStages.forEach((done, index) => {
+        const item = $('stagePreview' + index);
+        item.classList.toggle('done', done);
+        item.querySelector('.stage-dot').textContent = done ? '✓' : String(index + 1);
+        $('courseStage' + index).checked = done;
+      });
+
+      $('videoCount').textContent = videoCount;
+      $('videoBar').style.width = Math.round(videoCount / 3 * 100) + '%';
+      $('videoStatus').textContent = videoStatus(videoCount);
+      $('lastUpdated').textContent = state.updatedAt ? '最後更新：' + state.updatedAt : '尚未手動更新';
+
+      renderTools();
+      renderVideos();
+      renderPassportFeedbacks();
+      renderContributions();
+      window.dispatchEvent(new Event('dashboard:render'));
+    }
+
+    loadState();
+    render();
+
+    const currentYear = new Date().getFullYear();
+    $('yearText').textContent = currentYear + ' ';
+    $('contributionMemberInput').innerHTML = members.map((member) => `<option value="${escapeHtml(member.name)}">${escapeHtml(member.name)}・${escapeHtml(member.area)}</option>`).join('');
+    $('toolDeveloperMembersList').innerHTML = members.map((member) => `<option value="${escapeHtml(member.name)}" label="${escapeHtml(member.area)}"></option>`).join('');
+    $('passportFeedbackMembersList').innerHTML = passportFeedbackMembers.map((name) => `<option value="${escapeHtml(name)}"></option>`).join('');
+    $('exportMemberSelect').innerHTML = members.map((member) => `<option value="${escapeHtml(member.name)}">${escapeHtml(member.name)}・${escapeHtml(member.area)}</option>`).join('');
+    $('performanceYearSelect').addEventListener('change', (event) => {
+      selectedPerformanceYear = event.target.value;
+      renderContributions();
+    });
+
+    document.querySelectorAll('[data-close-dialog]').forEach((button) => {
+      button.addEventListener('click', () => $(button.dataset.closeDialog).close());
+    });
+
+    function openMapEditor(focusLink = false) {
+      $('mapStatusInput').value = state.mapStatus;
+      $('mapUrlInput').value = state.mapUrl;
+      $('mapDialog').showModal();
+      if (focusLink) setTimeout(() => $('mapUrlInput').focus(), 0);
+    }
+
+    function openPassportEditor(focusLink = false) {
+      state.passportStages.forEach((done, index) => $('passportStage' + index).checked = done);
+      $('passportUrlInput').value = state.passportUrl;
+      $('passportDialog').showModal();
+      if (focusLink) setTimeout(() => $('passportUrlInput').focus(), 0);
+    }
+
+    function openCourseEditor() {
+      state.courseStages.forEach((done, index) => $('courseStage' + index).checked = done);
+      $('currentCourseInput').value = state.currentCourse;
+      $('courseDialog').showModal();
+    }
+
+    $('openMapEditor').addEventListener('click', () => openMapEditor());
+    $('openPassportEditor').addEventListener('click', () => openPassportEditor());
+    $('openCourseEditor').addEventListener('click', openCourseEditor);
+    $('mapLink').addEventListener('click', (event) => {
+      if (safeUrl(state.mapUrl)) return;
+      event.preventDefault();
+      openMapEditor(true);
+    });
+    $('passportLink').addEventListener('click', (event) => {
+      if (safeUrl(state.passportUrl)) return;
+      event.preventDefault();
+      openPassportEditor(true);
+    });
+    $('openToolDialog').addEventListener('click', () => {
+      editingToolId = null;
+      $('toolForm').reset();
+      $('toolDialogTitle').textContent = '新增工作上 AI 工具';
+      $('toolSubmitLabel').textContent = '新增工具';
+      $('toolDialog').showModal();
+    });
+    function openNewVideoDialog() {
+      editingVideoId = null;
+      $('videoForm').reset();
+      $('videoDateInput').setCustomValidity('');
+      $('videoViewsDateInput').setCustomValidity('');
+      $('videoDialogTitle').textContent = '新增短影音紀錄';
+      $('videoSubmitLabel').textContent = '新增紀錄';
+      $('videoDialog').showModal();
+    }
+    $('openVideoDialog').addEventListener('click', openNewVideoDialog);
+    $('openVideoFromCard').addEventListener('click', openNewVideoDialog);
+    function openNewContributionDialog() {
+      editingContributionId = null;
+      $('contributionForm').reset();
+      $('contributionDialogTitle').textContent = '新增個人貢獻紀錄';
+      $('contributionSubmitLabel').textContent = '新增貢獻';
+      $('contributionDialog').showModal();
+    }
+    $('openContributionDialog').addEventListener('click', openNewContributionDialog);
+    function openNewPassportFeedbackDialog() {
+      editingPassportFeedbackId = null;
+      $('passportFeedbackForm').reset();
+      $('passportFeedbackDialogTitle').textContent = '新增成員建議回饋';
+      $('passportFeedbackSubmitLabel').textContent = '新增回饋';
+      const today = new Date();
+      today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+      $('passportFeedbackDateInput').value = today.toISOString().slice(0, 10);
+      $('passportFeedbackDialog').showModal();
+    }
+    $('openPassportFeedbackDialog').addEventListener('click', openNewPassportFeedbackDialog);
+
+    $('mapForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      state.mapStatus = $('mapStatusInput').value;
+      state.mapUrl = $('mapUrlInput').value.trim();
+      $('mapDialog').close();
+      saveState('AI課程定位已更新');
+    });
+
+    $('passportForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      state.passportStages = [0, 1, 2, 3, 4].map((index) => $('passportStage' + index).checked);
+      state.passportUrl = $('passportUrlInput').value.trim();
+      $('passportDialog').close();
+      saveState('證照考照通行證已更新');
+    });
+
+    $('courseForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      state.courseStages = [0, 1, 2, 3, 4].map((index) => $('courseStage' + index).checked);
+      state.currentCourse = $('currentCourseInput').value.trim();
+      $('courseDialog').close();
+      saveState('共同規劃 AI 課程已更新');
+    });
+
+    $('toolForm').addEventListener('submit', (event) => {
+      if (event.submitter && event.submitter.value === 'cancel') return;
+      event.preventDefault();
+      const record = {
+        lecturer: $('lecturerInput').value.trim(),
+        name: $('toolNameInput').value.trim(),
+        usage: resolveToolUsage($('toolNameInput').value, $('toolUsageInput').value),
+        description: $('toolDescriptionInput').value.trim(),
+        url: $('toolUrlInput').value.trim()
+      };
+      if (editingToolId) {
+        state.tools = state.tools.map((tool) => tool.id === editingToolId ? { ...tool, ...record } : tool);
+      } else {
+        state.tools.push({ id: uid('tool'), year: String(new Date().getFullYear()), ...record });
+      }
+      $('toolDialog').close();
+      saveState(editingToolId ? '工作上 AI 工具已修改' : '工作上 AI 工具已新增');
+      editingToolId = null;
+    });
+
+    ['videoDateInput', 'videoPublishedInput', 'videoViewsInput', 'videoViewsDateInput'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        $('videoDateInput').setCustomValidity('');
+        $('videoViewsDateInput').setCustomValidity('');
+      });
+    });
+
+    $('videoForm').addEventListener('submit', (event) => {
+      if (event.submitter && event.submitter.value === 'cancel') return;
+      event.preventDefault();
+      const published = $('videoPublishedInput').checked;
+      if (published && !$('videoDateInput').value) {
+        $('videoDateInput').setCustomValidity('勾選已上架時，請填寫上架月份。');
+        $('videoDateInput').reportValidity();
+        return;
+      }
+      $('videoDateInput').setCustomValidity('');
+      const viewsRaw = $('videoViewsInput').value.trim();
+      if (viewsRaw !== '' && !$('videoViewsDateInput').value) {
+        $('videoViewsDateInput').setCustomValidity('填寫觀看次數時，請一併填寫統計日期。');
+        $('videoViewsDateInput').reportValidity();
+        return;
+      }
+      $('videoViewsDateInput').setCustomValidity('');
+      const record = {
+        topic: $('videoTopicInput').value.trim(),
+        publishedAt: $('videoDateInput').value,
+        published,
+        url: $('videoUrlInput').value.trim(),
+        views: viewsRaw === '' ? '' : Math.max(0, Math.round(Number(viewsRaw))),
+        viewsDate: viewsRaw === '' ? '' : $('videoViewsDateInput').value
+      };
+      if (editingVideoId) {
+        state.videos = state.videos.map((video) => video.id === editingVideoId ? { ...video, ...record } : video);
+      } else {
+        if (state.videos.length >= VIDEO_MAX) return;
+        state.videos.push({ id: uid('video'), ...record });
+      }
+      $('videoDialog').close();
+      saveState(editingVideoId ? '短影音紀錄已修改' : '短影音紀錄已新增');
+      editingVideoId = null;
+    });
+
+    $('contributionForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const record = {
+        member: $('contributionMemberInput').value,
+        type: $('contributionTypeInput').value,
+        description: $('contributionDescriptionInput').value.trim(),
+        date: $('contributionDateInput').value,
+        year: $('contributionDateInput').value.slice(0, 4) || selectedPerformanceYear,
+        url: $('contributionUrlInput').value.trim()
+      };
+      if (editingContributionId) {
+        state.contributions = state.contributions.map((item) => item.id === editingContributionId ? { ...item, ...record } : item);
+      } else {
+        state.contributions.push({ id: uid('contribution'), ...record });
+      }
+      selectedPerformanceYear = record.year;
+      $('contributionDialog').close();
+      saveState(editingContributionId ? '個人貢獻紀錄已修改' : '個人貢獻紀錄已新增');
+      editingContributionId = null;
+    });
+
+    $('passportFeedbackForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const record = {
+        member: $('passportFeedbackMemberInput').value.trim(),
+        content: $('passportFeedbackContentInput').value.trim(),
+        date: $('passportFeedbackDateInput').value
+      };
+      if (editingPassportFeedbackId) {
+        state.passportFeedbacks = state.passportFeedbacks.map((item) => item.id === editingPassportFeedbackId ? { ...item, ...record } : item);
+      } else {
+        state.passportFeedbacks.push({ id: uid('passport-feedback'), ...record });
+      }
+      $('passportFeedbackDialog').close();
+      saveState(editingPassportFeedbackId ? '成員建議回饋已修改' : '成員建議回饋已新增');
+      editingPassportFeedbackId = null;
+    });
+
+    function applyTeamToolOrder(orderedTeamTools, message) {
+      let teamIndex = 0;
+      state.tools = state.tools.map((tool) => tool.usage === 'team' ? orderedTeamTools[teamIndex++] : tool);
+      saveState(message || '團隊使用工具順序已更新');
+    }
+
+    function moveTeamTool(toolId, direction) {
+      const teamTools = state.tools.filter((tool) => tool.usage === 'team');
+      const currentIndex = teamTools.findIndex((tool) => tool.id === toolId);
+      const nextIndex = currentIndex + direction;
+      if (currentIndex < 0 || nextIndex < 0 || nextIndex >= teamTools.length) return;
+      [teamTools[currentIndex], teamTools[nextIndex]] = [teamTools[nextIndex], teamTools[currentIndex]];
+      applyTeamToolOrder(teamTools, direction < 0 ? '團隊使用工具已上移' : '團隊使用工具已下移');
+    }
+
+    function moveToolByDrag(sourceId, targetUsage, targetId, placeAfter) {
+      if (!sourceId || !['personal', 'team'].includes(targetUsage)) return;
+      const sourceIndex = state.tools.findIndex((tool) => tool.id === sourceId);
+      if (sourceIndex < 0) return;
+      const [movedTool] = state.tools.splice(sourceIndex, 1);
+      const previousUsage = movedTool.usage;
+      movedTool.usage = targetUsage;
+
+      let insertIndex = -1;
+      if (targetId && targetId !== sourceId) {
+        insertIndex = state.tools.findIndex((tool) => tool.id === targetId);
+        if (insertIndex >= 0 && placeAfter) insertIndex += 1;
+      }
+      if (insertIndex < 0) {
+        const targetIndexes = state.tools
+          .map((tool, index) => tool.usage === targetUsage ? index : -1)
+          .filter((index) => index >= 0);
+        insertIndex = targetIndexes.length ? targetIndexes[targetIndexes.length - 1] + 1 : state.tools.length;
+      }
+      state.tools.splice(insertIndex, 0, movedTool);
+      const message = previousUsage === targetUsage
+        ? '工具拖曳排序已更新'
+        : '工具已移至' + (targetUsage === 'team' ? '團隊使用' : '個人使用');
+      saveState(message);
+    }
+
+    function clearToolDragMarkers() {
+      $('toolList').querySelectorAll('[data-tool-card-id]').forEach((card) => card.classList.remove('dragging', 'drag-over-before', 'drag-over-after'));
+      $('toolList').querySelectorAll('[data-tool-drop-zone]').forEach((zone) => zone.classList.remove('drag-target'));
+    }
+
+    $('toolList').addEventListener('click', (event) => {
+      const dragHandle = event.target.closest('.tool-drag-handle');
+      if (dragHandle) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const moveButton = event.target.closest('[data-move-team-tool-id]');
+      if (moveButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        moveTeamTool(moveButton.dataset.moveTeamToolId, Number(moveButton.dataset.moveDirection));
+        return;
+      }
+      const editButton = event.target.closest('[data-edit-tool-id]');
+      if (editButton) {
+        const tool = state.tools.find((item) => item.id === editButton.dataset.editToolId);
+        if (!tool) return;
+        editingToolId = tool.id;
+        $('lecturerInput').value = tool.lecturer || '';
+        $('toolNameInput').value = tool.name || '';
+        $('toolUsageInput').value = resolveToolUsage(tool.name, tool.usage);
+        $('toolDescriptionInput').value = tool.description || '';
+        $('toolUrlInput').value = tool.url || '';
+        $('toolDialogTitle').textContent = '修改工作上 AI 工具';
+        $('toolSubmitLabel').textContent = '儲存修改';
+        $('toolDialog').showModal();
+        return;
+      }
+      const button = event.target.closest('[data-tool-id]');
+      if (!button || !confirm('確定要移除這筆工作上 AI 工具紀錄嗎？')) return;
+      state.tools = state.tools.filter((tool) => tool.id !== button.dataset.toolId);
+      saveState('工作上 AI 工具紀錄已移除');
+    });
+
+    $('toolList').addEventListener('dragstart', (event) => {
+      const handle = event.target.closest('.tool-drag-handle');
+      const card = handle && handle.closest('[data-tool-card-id]');
+      if (!card) {
+        event.preventDefault();
+        return;
+      }
+      draggedToolId = card.dataset.toolCardId;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', draggedToolId);
+      requestAnimationFrame(() => card.classList.add('dragging'));
+    });
+
+    $('toolList').addEventListener('dragover', (event) => {
+      const targetZone = event.target.closest('[data-tool-drop-zone]');
+      if (!draggedToolId || !targetZone) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      clearToolDragMarkers();
+      targetZone.classList.add('drag-target');
+      const targetCard = event.target.closest('[data-tool-card-id]');
+      if (targetCard && targetCard.dataset.toolCardId !== draggedToolId) {
+        const bounds = targetCard.getBoundingClientRect();
+        targetCard.classList.add(event.clientY > bounds.top + bounds.height / 2 ? 'drag-over-after' : 'drag-over-before');
+      }
+    });
+
+    $('toolList').addEventListener('drop', (event) => {
+      const targetZone = event.target.closest('[data-tool-drop-zone]');
+      if (!draggedToolId || !targetZone) return;
+      event.preventDefault();
+      const targetCard = event.target.closest('[data-tool-card-id]');
+      const targetId = targetCard ? targetCard.dataset.toolCardId : '';
+      const targetUsage = targetZone.dataset.toolDropZone;
+      const placeAfter = Boolean(targetCard && targetCard.classList.contains('drag-over-after'));
+      const sourceTool = state.tools.find((tool) => tool.id === draggedToolId);
+      clearToolDragMarkers();
+      if (!sourceTool || (targetId === draggedToolId && sourceTool.usage === targetUsage)) {
+        draggedToolId = null;
+        return;
+      }
+      moveToolByDrag(draggedToolId, targetUsage, targetId, placeAfter);
+      draggedToolId = null;
+    });
+
+    $('toolList').addEventListener('dragend', () => {
+      draggedToolId = null;
+      clearToolDragMarkers();
+    });
+
+    $('videoList').addEventListener('click', (event) => {
+      const editButton = event.target.closest('[data-edit-video-id]');
+      if (editButton) {
+        const video = state.videos.find((item) => item.id === editButton.dataset.editVideoId);
+        if (!video) return;
+        editingVideoId = video.id;
+        $('videoTopicInput').value = video.topic || '';
+        $('videoPublishedInput').checked = Boolean(video.published);
+        $('videoDateInput').value = normalizeMonth(video.publishedAt);
+        $('videoUrlInput').value = video.url || '';
+        $('videoViewsInput').value = video.views === '' || video.views == null ? '' : video.views;
+        $('videoViewsDateInput').value = video.viewsDate || '';
+        $('videoDateInput').setCustomValidity('');
+        $('videoViewsDateInput').setCustomValidity('');
+        $('videoDialogTitle').textContent = '修改短影音紀錄';
+        $('videoSubmitLabel').textContent = '儲存修改';
+        $('videoDialog').showModal();
+        return;
+      }
+      const button = event.target.closest('[data-video-id]');
+      if (!button || !confirm('確定要移除這筆短影音上架紀錄嗎？')) return;
+      state.videos = state.videos.filter((video) => video.id !== button.dataset.videoId);
+      saveState('短影音上架紀錄已移除');
+    });
+
+    $('passportFeedbackList').addEventListener('click', (event) => {
+      const editButton = event.target.closest('[data-edit-passport-feedback-id]');
+      if (editButton) {
+        const feedback = state.passportFeedbacks.find((item) => item.id === editButton.dataset.editPassportFeedbackId);
+        if (!feedback) return;
+        editingPassportFeedbackId = feedback.id;
+        $('passportFeedbackMemberInput').value = feedback.member || '';
+        $('passportFeedbackContentInput').value = feedback.content || '';
+        $('passportFeedbackDateInput').value = feedback.date || '';
+        $('passportFeedbackDialogTitle').textContent = '修改成員建議回饋';
+        $('passportFeedbackSubmitLabel').textContent = '儲存修改';
+        $('passportFeedbackDialog').showModal();
+        return;
+      }
+      const button = event.target.closest('[data-passport-feedback-id]');
+      if (!button || !confirm('確定要移除這筆成員建議回饋嗎？')) return;
+      state.passportFeedbacks = state.passportFeedbacks.filter((item) => item.id !== button.dataset.passportFeedbackId);
+      saveState('成員建議回饋已移除');
+    });
+
+    $('contributionGrid').addEventListener('click', (event) => {
+      const editButton = event.target.closest('[data-edit-contribution-id]');
+      if (editButton) {
+        const contribution = state.contributions.find((item) => item.id === editButton.dataset.editContributionId);
+        if (!contribution) return;
+        editingContributionId = contribution.id;
+        $('contributionMemberInput').value = contribution.member || '';
+        $('contributionTypeInput').value = contribution.type || '';
+        $('contributionDescriptionInput').value = contribution.description || '';
+        $('contributionDateInput').value = contribution.date || '';
+        $('contributionUrlInput').value = contribution.url || '';
+        $('contributionDialogTitle').textContent = '修改個人貢獻紀錄';
+        $('contributionSubmitLabel').textContent = '儲存修改';
+        $('contributionDialog').showModal();
+        return;
+      }
+      const button = event.target.closest('[data-contribution-id]');
+      if (!button || !confirm('確定要移除這筆個人貢獻紀錄嗎？')) return;
+      state.contributions = state.contributions.filter((item) => item.id !== button.dataset.contributionId);
+      saveState('個人貢獻紀錄已移除');
+    });
+
+    function canvasRoundedRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const lines = [];
+      let line = '';
+      String(text || '').split('').forEach((character) => {
+        const trial = line + character;
+        if (line && ctx.measureText(trial).width > maxWidth) {
+          lines.push(line);
+          line = character;
+        } else {
+          line = trial;
+        }
+      });
+      if (line || !lines.length) lines.push(line);
+      return lines;
+    }
+
+    function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const lines = wrapCanvasText(ctx, text, maxWidth);
+      const visibleLines = typeof maxLines === 'number' ? lines.slice(0, maxLines) : lines;
+      visibleLines.forEach((line, index) => {
+        const isClipped = typeof maxLines === 'number' && lines.length > maxLines && index === maxLines - 1;
+        ctx.fillText(isClipped ? line.slice(0, -1) + '…' : line, x, y + index * lineHeight);
+      });
+      return visibleLines.length * lineHeight;
+    }
+
+    function downloadPerformancePng() {
+      const memberName = $('exportMemberSelect').value;
+      const selected = getMemberPerformance(memberName);
+      if (!selected.member) return;
+
+      const detailEntries = [
+        ...selected.teamTools.map((tool) => ({ type: '團隊使用 AI 工具', date: selectedPerformanceYear, title: tool.name, description: tool.description || '未填寫功能說明' })),
+        ...selected.feedbacks.map((feedback) => ({ type: '證照通行證回饋', date: feedback.date || '日期未填', title: feedback.content, description: '成員試用意見與改善建議' })),
+        ...selected.records.map((record) => ({ type: record.type, date: record.date || '日期未填', title: record.description, description: record.url ? '佐證連結：' + record.url : '未附佐證連結' }))
+      ];
+      const canvasWidth = 1600;
+      const fontFamily = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+      const detailLayouts = detailEntries.map((entry) => {
+        measureCtx.font = '700 22px ' + fontFamily;
+        const titleLines = wrapCanvasText(measureCtx, entry.title, 1280);
+        measureCtx.font = '500 17px ' + fontFamily;
+        const descriptionLines = wrapCanvasText(measureCtx, entry.description, 1280);
+        const height = 174 + Math.max(0, titleLines.length - 1) * 34 + Math.max(0, descriptionLines.length - 1) * 28;
+        return { titleLines, descriptionLines, height };
+      });
+      const detailHeight = detailLayouts.reduce((total, layout) => total + layout.height, 0);
+      const canvasHeight = Math.max(1780, 1640 + detailHeight + detailEntries.length * 16);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#eef4f7';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      const gradient = ctx.createLinearGradient(0, 0, canvasWidth, 0);
+      gradient.addColorStop(0, '#102a43');
+      gradient.addColorStop(1, '#087f79');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvasWidth, 230);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px ' + fontFamily;
+      ctx.fillText('教育訓練部 ' + selectedPerformanceYear + ' 年度 AI 專案績效儀表板', 80, 92);
+      ctx.font = '500 26px ' + fontFamily;
+      ctx.fillStyle = '#c9dce7';
+      ctx.fillText('全體成員績效摘要 ＋ ' + selected.member.name + ' 個人儀表板', 80, 145);
+      ctx.font = '700 20px ' + fontFamily;
+      ctx.fillText('資料依目前儀表板內容產出', 80, 192);
+
+      let y = 295;
+      ctx.fillStyle = '#102a43';
+      ctx.font = '900 34px ' + fontFamily;
+      ctx.fillText('全體成員績效摘要', 80, y);
+      y += 35;
+      ctx.font = '500 19px ' + fontFamily;
+      ctx.fillStyle = '#617585';
+      ctx.fillText('團隊使用 AI 工具與可明確歸屬之個人貢獻合計；個人使用工具不列入績效。', 80, y);
+      y += 45;
+
+      const cardWidth = 700;
+      const cardHeight = 112;
+      members.forEach((member, index) => {
+        const data = getMemberPerformance(member.name);
+        const column = index % 2;
+        const row = Math.floor(index / 2);
+        const x = 80 + column * 740;
+        const cardY = y + row * 132;
+        canvasRoundedRect(ctx, x, cardY, cardWidth, cardHeight, 18);
+        ctx.fillStyle = member.name === memberName ? '#e5f6f2' : '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = member.name === memberName ? '#0f8b78' : '#d9e4ea';
+        ctx.lineWidth = member.name === memberName ? 3 : 1;
+        ctx.stroke();
+        ctx.fillStyle = '#102a43';
+        ctx.font = '900 25px ' + fontFamily;
+        ctx.fillText(member.name, x + 24, cardY + 39);
+        ctx.font = '700 17px ' + fontFamily;
+        ctx.fillStyle = '#617585';
+        ctx.fillText(member.area + '｜' + member.roles.join('、'), x + 24, cardY + 76);
+        canvasRoundedRect(ctx, x + cardWidth - 86, cardY + 25, 58, 58, 15);
+        ctx.fillStyle = member.name === memberName ? '#0f8b78' : '#246bfe';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 25px ' + fontFamily;
+        ctx.textAlign = 'center';
+        ctx.fillText(String(data.totalCount), x + cardWidth - 57, cardY + 62);
+        ctx.textAlign = 'left';
+      });
+      y += Math.ceil(members.length / 2) * 132 + 32;
+
+      canvasRoundedRect(ctx, 80, y, 1440, 138, 20);
+      ctx.fillStyle = '#fff7df';
+      ctx.fill();
+      ctx.fillStyle = '#102a43';
+      ctx.font = '900 24px ' + fontFamily;
+      ctx.fillText('團隊共同績效', 108, y + 42);
+      ctx.font = '700 20px ' + fontFamily;
+      ctx.fillStyle = '#6b5b32';
+      drawWrappedCanvasText(ctx, '共同規劃 AI 課程／教案開發與年度核心工具列為團隊共同績效；個人使用工具不列入年度績效。', 108, y + 80, 1360, 30);
+      y += 198;
+
+      ctx.fillStyle = '#102a43';
+      ctx.font = '900 34px ' + fontFamily;
+      ctx.fillText(selected.member.name + '｜個人績效儀表板', 80, y);
+      y += 48;
+      canvasRoundedRect(ctx, 80, y, 1440, 104, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = '#102a43';
+      ctx.font = '900 28px ' + fontFamily;
+      ctx.fillText(selected.member.area + '｜' + selected.member.roles.join('、'), 110, y + 43);
+      ctx.font = '700 20px ' + fontFamily;
+      ctx.fillStyle = '#617585';
+      ctx.fillText('本年度可歸屬成果共 ' + selected.totalCount + ' 項（團隊使用工具 ' + selected.teamTools.length + ' 項、建議回饋 ' + selected.feedbacks.length + ' 項、其他貢獻 ' + selected.records.length + ' 項）', 110, y + 78);
+      y += 142;
+
+      if (!detailEntries.length) {
+        canvasRoundedRect(ctx, 80, y, 1440, 118, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.fillStyle = '#8193a0';
+        ctx.font = '700 23px ' + fontFamily;
+        ctx.fillText('此年度尚無可歸屬的個人貢獻紀錄。', 110, y + 68);
+        y += 150;
+      } else {
+        detailEntries.forEach((entry, index) => {
+          const layout = detailLayouts[index];
+          const itemHeight = layout.height;
+          canvasRoundedRect(ctx, 80, y, 1440, itemHeight, 18);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          canvasRoundedRect(ctx, 104, y + 24, 58, 42, 12);
+          ctx.fillStyle = '#e8f1ff';
+          ctx.fill();
+          ctx.fillStyle = '#246bfe';
+          ctx.font = '900 18px ' + fontFamily;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(index + 1).padStart(2, '0'), 133, y + 52);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#102a43';
+          ctx.font = '900 21px ' + fontFamily;
+          ctx.fillText(entry.type + '｜' + entry.date, 184, y + 45);
+          ctx.font = '700 22px ' + fontFamily;
+          layout.titleLines.forEach((line, lineIndex) => ctx.fillText(line, 184, y + 88 + lineIndex * 34));
+          const descriptionY = y + 88 + layout.titleLines.length * 34 + 16;
+          ctx.fillStyle = '#748793';
+          ctx.font = '500 17px ' + fontFamily;
+          layout.descriptionLines.forEach((line, lineIndex) => ctx.fillText(line, 184, descriptionY + lineIndex * 28));
+          y += itemHeight + 16;
+        });
+      }
+
+      ctx.fillStyle = '#708492';
+      ctx.font = '500 17px ' + fontFamily;
+      ctx.fillText('產出時間：' + new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long', timeStyle: 'short' }).format(new Date()), 80, canvasHeight - 54);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = selectedPerformanceYear + '_AI專案績效儀表板_' + selected.member.name + '.png';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $('toast').textContent = selected.member.name + '績效儀表板 PNG 已下載';
+        $('toast').classList.add('show');
+        setTimeout(() => $('toast').classList.remove('show'), 2200);
+      }, 'image/png');
+    }
+
+    $('downloadPerformancePng').addEventListener('click', downloadPerformancePng);
+  </script>
+  <script>
+    // AI 工具開發：相關檔案上傳（檔案存放於此瀏覽器的 IndexedDB，不寫入 HTML）
+    const TOOL_FILE_DB = 'ai-project-dashboard-files';
+    const TOOL_FILE_STORE = 'toolFiles';
+    const TOOL_FILE_MAX = 25 * 1024 * 1024;
+
+    function openToolFileDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('no-indexeddb')); return; }
+        const request = indexedDB.open(TOOL_FILE_DB, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore(TOOL_FILE_STORE, { keyPath: 'id' });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function toolFileRun(mode, action) {
+      const db = await openToolFileDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(TOOL_FILE_STORE, mode);
+        const request = action(tx.objectStore(TOOL_FILE_STORE));
+        tx.oncomplete = () => { db.close(); resolve(request ? request.result : undefined); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+        tx.onabort = () => { db.close(); reject(tx.error || new Error('aborted')); };
+      });
+    }
+
+    const listToolFiles = async () => (await toolFileRun('readonly', (store) => store.getAll())).sort((a, b) => b.addedAt - a.addedAt);
+    const getToolFile = (id) => toolFileRun('readonly', (store) => store.get(id));
+    const putToolFile = (record) => toolFileRun('readwrite', (store) => store.put(record));
+    const deleteToolFile = (id) => toolFileRun('readwrite', (store) => store.delete(id));
+
+    function formatBytes(size) {
+      if (size < 1024) return size + ' B';
+      if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+      return (size / 1024 / 1024).toFixed(1) + ' MB';
+    }
+
+    function formatFileTime(timestamp) {
+      return new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(timestamp));
+    }
+
+    function toolFileToast(message) {
+      $('toast').textContent = message;
+      $('toast').classList.add('show');
+      setTimeout(() => $('toast').classList.remove('show'), 2600);
+    }
+
+    async function renderToolFiles() {
+      const listEl = $('toolFileList');
+      try {
+        const files = await listToolFiles();
+        $('toolFilesCount').textContent = files.length + ' 個檔案';
+        if (!files.length) {
+          listEl.innerHTML = '<p class="tool-files-empty">尚未上傳檔案，可上傳簡報、文件、截圖或說明檔。</p>';
+          return;
+        }
+        listEl.innerHTML = files.map((file) => `
+          <div class="tool-file-item">
+            <div class="tool-file-info">
+              <span class="tool-file-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+              <span class="tool-file-meta">${escapeHtml(formatBytes(file.size))}・${escapeHtml(formatFileTime(file.addedAt))}</span>
+            </div>
+            <button class="file-dl" type="button" data-file-download="${escapeHtml(file.id)}" aria-label="下載 ${escapeHtml(file.name)}" title="下載">↓</button>
+            <button class="file-del" type="button" data-file-delete="${escapeHtml(file.id)}" aria-label="刪除 ${escapeHtml(file.name)}" title="刪除">×</button>
+          </div>`).join('');
+      } catch (_) {
+        $('toolFilesCount').textContent = '無法使用';
+        listEl.innerHTML = '<p class="tool-files-empty">此瀏覽器目前無法儲存檔案（可能是無痕模式或已停用儲存空間）。</p>';
+        $('toolFileUploadBtn').disabled = true;
+      }
+    }
+
+    $('toolFileUploadBtn').addEventListener('click', () => $('toolFileInput').click());
+
+    $('toolFileInput').addEventListener('change', async (event) => {
+      const picked = [...event.target.files];
+      event.target.value = '';
+      if (!picked.length) return;
+      let added = 0;
+      const skipped = [];
+      for (const file of picked) {
+        if (file.size > TOOL_FILE_MAX) { skipped.push(file.name); continue; }
+        try {
+          await putToolFile({ id: uid('file'), name: file.name, type: file.type || 'application/octet-stream', size: file.size, addedAt: Date.now(), blob: file });
+          added += 1;
+        } catch (_) {
+          skipped.push(file.name);
+        }
+      }
+      await renderToolFiles();
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      toolFileToast(skipped.length
+        ? '已上傳 ' + added + ' 個，略過 ' + skipped.length + ' 個（超過 25 MB 或儲存失敗）：' + skipped.join('、')
+        : '已上傳 ' + added + ' 個檔案');
+    });
+
+    $('toolFileList').addEventListener('click', async (event) => {
+      const download = event.target.closest('[data-file-download]');
+      const remove = event.target.closest('[data-file-delete]');
+      if (download) {
+        const record = await getToolFile(download.dataset.fileDownload);
+        if (!record) return;
+        const url = URL.createObjectURL(record.blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = record.name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      if (remove) {
+        const record = await getToolFile(remove.dataset.fileDelete);
+        if (!record || !confirm('確定刪除「' + record.name + '」？刪除後無法復原。')) return;
+        await deleteToolFile(record.id);
+        await renderToolFiles();
+        toolFileToast('檔案已刪除');
+      }
+    });
+
+    renderToolFiles();
+  </script>
+  <script src="assets-3d/management.js"></script>
+</body>
+</html>
